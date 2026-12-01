@@ -11,7 +11,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404 })
 
   const name = slug.slice(0, -'.png'.length)
-  const path = name === 'index' ? '/' : `/${name}`
+  const path = name === 'index'
+    ? '/'
+    : `/${name}`
   let png: Uint8Array
 
   if (path.startsWith('/posts/')) {

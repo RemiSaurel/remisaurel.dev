@@ -31,21 +31,44 @@ export function buildSession(acts: Act[], parts: ExpectedPart[]): DrawingEvent[]
         size: 4,
         pen: false,
         start: t - length,
-        points: [0, 1, 2, 3].map(i => [20 * i, 10 * i, 0.5, Math.round(length * i / 3)]),
+        points: [0, 1, 2, 3].map(i => [
+          20 * i,
+          10 * i,
+          0.5,
+          Math.round(length * i / 3),
+        ]),
       }
       strokes = [...strokes, stroke]
       return { t, type: 'stroke', strokes, labels }
     }
 
     if ('label' in act) {
-      labels = [...labels, { id: ++id, x: 40, y: 40, color: '#171717', text: act.label, start: t }]
+      labels = [
+        ...labels,
+        {
+          id: ++id,
+          x: 40,
+          y: 40,
+          color: '#171717',
+          text: act.label,
+          start: t,
+        },
+      ]
       return { t, type: 'label', strokes, labels }
     }
 
     if ('rename' in act) {
       const [from, to] = act.rename
-      labels = labels.map(label => label.text === from ? { ...label, text: to } : label)
-      return { t, type: 'relabel', detail: 'renamed', strokes, labels }
+      labels = labels.map(label => label.text === from
+        ? { ...label, text: to }
+        : label)
+      return {
+        t,
+        type: 'relabel',
+        detail: 'renamed',
+        strokes,
+        labels,
+      }
     }
 
     if ('undo' in act) {
@@ -54,6 +77,12 @@ export function buildSession(acts: Act[], parts: ExpectedPart[]): DrawingEvent[]
     }
 
     const { covered } = checkLabels(labels.map(label => label.text), parts)
-    return { t, type: 'help', detail: `counter ${covered.length}/${parts.length}`, strokes, labels }
+    return {
+      t,
+      type: 'help',
+      detail: `counter ${covered.length}/${parts.length}`,
+      strokes,
+      labels,
+    }
   })
 }

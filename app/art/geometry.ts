@@ -22,7 +22,14 @@ export function multiply([a1, b1, c1, d1, e1, f1]: Matrix, [a2, b2, c2, d2, e2, 
 
 export function invert([a, b, c, d, e, f]: Matrix): Matrix {
   const det = a * d - b * c || 1e-9
-  return [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det]
+  return [
+    d / det,
+    -b / det,
+    -c / det,
+    a / det,
+    (c * f - d * e) / det,
+    (b * e - a * f) / det,
+  ]
 }
 
 export function apply([a, b, c, d, e, f]: Matrix, [x, y]: Point): Point {
@@ -46,9 +53,20 @@ export interface NodeTransform {
 /** translate(x y) rotate(r) scale(±s ±s), the transform every node carries. */
 export function nodeMatrix({ x, y, rotation, scale, flipX, flipY }: NodeTransform): Matrix {
   const angle = rotation * Math.PI / 180
-  const sx = flipX ? -scale : scale
-  const sy = flipY ? -scale : scale
-  return [Math.cos(angle) * sx, Math.sin(angle) * sx, -Math.sin(angle) * sy, Math.cos(angle) * sy, x, y]
+  const sx = flipX
+    ? -scale
+    : scale
+  const sy = flipY
+    ? -scale
+    : scale
+  return [
+    Math.cos(angle) * sx,
+    Math.sin(angle) * sx,
+    -Math.sin(angle) * sy,
+    Math.cos(angle) * sy,
+    x,
+    y,
+  ]
 }
 
 /**
@@ -61,8 +79,17 @@ export function decompose([a, b, c, d, e, f]: Matrix, prefer: Pick<NodeTransform
   const flipY = !!prefer.flipY
   const flipX = !!prefer.flipX !== (mirrored !== (!!prefer.flipX !== flipY))
   // The first column is rotate(r)·(±s, 0): undo the horizontal sign to read r
-  const sign = flipX ? -1 : 1
-  return { x: e, y: f, rotation: Math.atan2(b * sign, a * sign) * 180 / Math.PI, scale: Math.hypot(a, b), flipX, flipY }
+  const sign = flipX
+    ? -1
+    : 1
+  return {
+    x: e,
+    y: f,
+    rotation: Math.atan2(b * sign, a * sign) * 180 / Math.PI,
+    scale: Math.hypot(a, b),
+    flipX,
+    flipY,
+  }
 }
 
 /** Whether a matrix mirrors what it draws, so angles measured on screen run backwards. */

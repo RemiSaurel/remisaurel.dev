@@ -25,14 +25,24 @@ describe('boundsOf', () => {
   it('wraps every rect', () => {
     expect(boundsOf([
       { x: 0, y: 10, width: 100, height: 50 },
-      { x: 200, y: -10, width: 40, height: 40 },
+      {
+        x: 200,
+        y: -10,
+        width: 40,
+        height: 40,
+      },
     ])).toEqual({ x: 0, y: -10, width: 240, height: 70 })
   })
 })
 
 describe('fitViewport', () => {
   it('centres the bounds in the area', () => {
-    const bounds = { x: 100, y: 100, width: 200, height: 100 }
+    const bounds = {
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 100,
+    }
     const view = fitViewport(bounds, { width: 800, height: 400 })
     expect(view.k).toBe(1)
     expect(view.x + (bounds.x + bounds.width / 2) * view.k).toBe(400)
@@ -45,7 +55,9 @@ describe('fitViewport', () => {
   })
 
   it('centres in what the insets leave', () => {
-    const view = fitViewport({ x: 0, y: 0, width: 100, height: 100 }, { width: 800, height: 400 }, { insets: { right: 200 } })
+    const view = fitViewport({ x: 0, y: 0, width: 100, height: 100 }, { width: 800, height: 400 }, {
+      insets: { right: 200 },
+    })
     expect(view.x + 50).toBe(300)
   })
 })

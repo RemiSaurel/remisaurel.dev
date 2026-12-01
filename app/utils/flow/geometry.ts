@@ -28,7 +28,12 @@ export function boundsOf(rects: readonly FlowRect[]): FlowRect | null {
   const top = Math.min(...rects.map(r => r.y))
   const right = Math.max(...rects.map(r => r.x + r.width))
   const bottom = Math.max(...rects.map(r => r.y + r.height))
-  return { x: left, y: top, width: right - left, height: bottom - top }
+  return {
+    x: left,
+    y: top,
+    width: right - left,
+    height: bottom - top,
+  }
 }
 
 /** Space an overlay covers along each side of the canvas (a side panel, the toolbar) */

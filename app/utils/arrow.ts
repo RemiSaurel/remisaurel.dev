@@ -49,7 +49,10 @@ export function arrowBetween(from: Point, to: Point, { bend: share = 0.15, maxBe
     x: to.x - (dx * Math.cos(angle) - dy * Math.sin(angle)) * HEAD,
     y: to.y - (dx * Math.sin(angle) + dy * Math.cos(angle)) * HEAD,
   })
-  const [a, b] = [side(HEAD_ANGLE), side(-HEAD_ANGLE)]
+  const [a, b] = [
+    side(HEAD_ANGLE),
+    side(-HEAD_ANGLE),
+  ]
 
   return {
     shaft: `M${round(from.x)},${round(from.y)}Q${round(control.x)},${round(control.y)} ${round(to.x)},${round(to.y)}`,
@@ -59,7 +62,10 @@ export function arrowBetween(from: Point, to: Point, { bend: share = 0.15, maxBe
 
 /** The point of a box nearest to a point, pushed out of the box by `gap` towards that point. Null if the point is inside */
 export function nearestOutside(box: { left: number, right: number, top: number, bottom: number }, point: Point, gap = 0): Point | null {
-  const edge = { x: Math.min(Math.max(point.x, box.left), box.right), y: Math.min(Math.max(point.y, box.top), box.bottom) }
+  const edge = {
+    x: Math.min(Math.max(point.x, box.left), box.right),
+    y: Math.min(Math.max(point.y, box.top), box.bottom),
+  }
   const distance = Math.hypot(point.x - edge.x, point.y - edge.y)
   if (!distance)
     return null

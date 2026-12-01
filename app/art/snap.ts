@@ -35,7 +35,12 @@ export interface SnapLine {
 export function boundsOf(points: Point[]): Bounds {
   const xs = points.map(([x]) => x)
   const ys = points.map(([, y]) => y)
-  return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) }
+  return {
+    minX: Math.min(...xs),
+    minY: Math.min(...ys),
+    maxX: Math.max(...xs),
+    maxY: Math.max(...ys),
+  }
 }
 
 export function unionBounds(list: Bounds[]): Bounds | null {
@@ -50,19 +55,30 @@ export function unionBounds(list: Bounds[]): Bounds | null {
 }
 
 export function offsetBounds(bounds: Bounds, dx: number, dy: number): Bounds {
-  return { minX: bounds.minX + dx, minY: bounds.minY + dy, maxX: bounds.maxX + dx, maxY: bounds.maxY + dy }
+  return {
+    minX: bounds.minX + dx,
+    minY: bounds.minY + dy,
+    maxX: bounds.maxX + dx,
+    maxY: bounds.maxY + dy,
+  }
 }
 
 /** Start, middle and end of a box along one axis: the three edges that can align. */
 export function edges(bounds: Bounds, axis: Axis): [number, number, number] {
-  const min = axis === 'x' ? bounds.minX : bounds.minY
-  const max = axis === 'x' ? bounds.maxX : bounds.maxY
+  const min = axis === 'x'
+    ? bounds.minX
+    : bounds.minY
+  const max = axis === 'x'
+    ? bounds.maxX
+    : bounds.maxY
   return [min, (min + max) / 2, max]
 }
 
 /** The stretch a box covers on the axis across `axis`: where its alignment line runs. */
 function across(bounds: Bounds, axis: Axis): [number, number] {
-  return axis === 'x' ? [bounds.minY, bounds.maxY] : [bounds.minX, bounds.maxX]
+  return axis === 'x'
+    ? [bounds.minY, bounds.maxY]
+    : [bounds.minX, bounds.maxX]
 }
 
 /** The three edges of another box, each a target spanning that box. */
@@ -106,14 +122,25 @@ export function alignments(bounds: Bounds, axis: Axis, targets: SnapTarget[]) {
         continue
       }
       const key = Math.round(target.value * 100) / 100
-      const line = lines.get(key) ?? { axis, value: target.value, from: ownFrom, to: ownTo, marks: [ownFrom, ownTo] }
+      const line = lines.get(key) ?? {
+        axis,
+        value: target.value,
+        from: ownFrom,
+        to: ownTo,
+        marks: [ownFrom, ownTo],
+      }
       line.from = Math.min(line.from, target.from)
       line.to = Math.max(line.to, target.to)
       line.marks.push(target.from, target.to)
       lines.set(key, line)
     }
   }
-  return { lines: [...lines.values()], guideIds }
+  return {
+    lines: [
+      ...lines.values(),
+    ],
+    guideIds,
+  }
 }
 
 /** A measured distance: a segment on one axis, drawn at `at` on the other. */
@@ -131,26 +158,70 @@ const MIN_DISTANCE = 0.5
 function measureAxis(selection: Bounds, target: Bounds, axis: Axis): Measure[] {
   const [sMin, , sMax] = edges(selection, axis)
   const [tMin, , tMax] = edges(target, axis)
-  const other: Axis = axis === 'x' ? 'y' : 'x'
+  const other: Axis = axis === 'x'
+    ? 'y'
+    : 'x'
   const [, at] = edges(selection, other)
   const [crossMin, , crossMax] = edges(target, other)
 
   const extendTo = (value: number) => at < crossMin || at > crossMax
-    ? { value, from: at < crossMin ? at : crossMax, to: at < crossMin ? crossMin : at }
+    ? {
+        value,
+        from: at < crossMin
+          ? at
+          : crossMax,
+        to: at < crossMin
+          ? crossMin
+          : at,
+      }
     : undefined
 
   // Apart on this axis: the gap between them
-  if (sMax <= tMin)
-    return tMin - sMax > MIN_DISTANCE ? [{ axis, from: sMax, to: tMin, at, extension: extendTo(tMin) }] : []
-  if (tMax <= sMin)
-    return sMin - tMax > MIN_DISTANCE ? [{ axis, from: tMax, to: sMin, at, extension: extendTo(tMax) }] : []
+  if (sMax <= tMin) {
+    return tMin - sMax > MIN_DISTANCE
+      ? [
+          {
+            axis,
+            from: sMax,
+            to: tMin,
+            at,
+            extension: extendTo(tMin),
+          },
+        ]
+      : []
+  }
+  if (tMax <= sMin) {
+    return sMin - tMax > MIN_DISTANCE
+      ? [
+          {
+            axis,
+            from: tMax,
+            to: sMin,
+            at,
+            extension: extendTo(tMax),
+          },
+        ]
+      : []
+  }
 
   // Overlapping (one inside the other, the frame around a layer): the offsets of both edges
   const result: Measure[] = []
-  if (Math.abs(sMin - tMin) > MIN_DISTANCE)
-    result.push({ axis, from: Math.min(sMin, tMin), to: Math.max(sMin, tMin), at })
-  if (Math.abs(sMax - tMax) > MIN_DISTANCE)
-    result.push({ axis, from: Math.min(sMax, tMax), to: Math.max(sMax, tMax), at })
+  if (Math.abs(sMin - tMin) > MIN_DISTANCE) {
+    result.push({
+      axis,
+      from: Math.min(sMin, tMin),
+      to: Math.max(sMin, tMin),
+      at,
+    })
+  }
+  if (Math.abs(sMax - tMax) > MIN_DISTANCE) {
+    result.push({
+      axis,
+      from: Math.min(sMax, tMax),
+      to: Math.max(sMax, tMax),
+      at,
+    })
+  }
   return result
 }
 
@@ -166,5 +237,7 @@ function apart(a: Bounds, b: Bounds, axis: Axis) {
  */
 export function measure(selection: Bounds, target: Bounds): Measure[] {
   const axes = (['x', 'y'] as const).filter(axis => apart(selection, target, axis))
-  return (axes.length ? axes : ['x', 'y'] as const).flatMap(axis => measureAxis(selection, target, axis))
+  return (axes.length
+    ? axes
+    : ['x', 'y'] as const).flatMap(axis => measureAxis(selection, target, axis))
 }

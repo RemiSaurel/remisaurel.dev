@@ -37,7 +37,13 @@ export function findMentionQuery(text: string, cursor: number): MentionQuery | n
   const query = before.slice(start + 1)
   if (/\s/.test(query))
     return null
-  return { kind: start === at ? 'learner' : 'subject', start, query }
+  return {
+    kind: start === at
+      ? 'learner'
+      : 'subject',
+    start,
+    query,
+  }
 }
 
 // The app compares in lower case. The exploration also drops accents, so "Geometrie" finds "Géométrie"
@@ -46,7 +52,9 @@ const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').to
 /** The items whose name contains what was typed, in the order of the list */
 export function matchNames<T extends { name: string }>(items: T[], query: string): T[] {
   const needle = fold(query)
-  return needle ? items.filter(item => fold(item.name).includes(needle)) : items
+  return needle
+    ? items.filter(item => fold(item.name).includes(needle))
+    : items
 }
 
 /** Replaces the trigger and what follows it with the picked name and a space, and says where the cursor goes */
@@ -86,12 +94,22 @@ export function parsePrompt(prompt: string): PromptPart[] {
   const parts: PromptPart[] = []
   let last = 0
   for (const match of prompt.matchAll(TAG)) {
-    if (match.index > last)
-      parts.push({ text: prompt.slice(last, match.index) })
-    parts.push({ text: match[3]!, kind: match[1] as MentionKind, id: Number(match[2]) })
+    if (match.index > last) {
+      parts.push({
+        text: prompt.slice(last, match.index),
+      })
+    }
+    parts.push({
+      text: match[3]!,
+      kind: match[1] as MentionKind,
+      id: Number(match[2]),
+    })
     last = match.index + match[0].length
   }
-  if (last < prompt.length)
-    parts.push({ text: prompt.slice(last) })
+  if (last < prompt.length) {
+    parts.push({
+      text: prompt.slice(last),
+    })
+  }
   return parts
 }

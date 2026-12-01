@@ -17,9 +17,15 @@ export default defineAppConfig({
     },
     // Heading anchors (the `#` on hover) default to the green primary color
     prose: {
-      h2: { slots: { leading: 'group-hover:text-highlighted group-focus:text-highlighted' } },
-      h3: { slots: { leading: 'group-hover:text-highlighted group-focus:text-highlighted' } },
-      h4: { slots: { leading: 'group-hover:text-highlighted group-focus:text-highlighted' } },
+      h2: {
+        slots: { leading: 'group-hover:text-highlighted group-focus:text-highlighted' },
+      },
+      h3: {
+        slots: { leading: 'group-hover:text-highlighted group-focus:text-highlighted' },
+      },
+      h4: {
+        slots: { leading: 'group-hover:text-highlighted group-focus:text-highlighted' },
+      },
       img: {
         slots: {
           overlay: 'z-50',

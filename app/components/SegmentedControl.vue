@@ -27,7 +27,11 @@ const buttons = ref<HTMLElement[]>([])
 const index = computed(() => Math.max(0, props.options.findIndex(option => option.id === model.value)))
 
 function onKeydown(e: KeyboardEvent) {
-  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+  const step = e.key === 'ArrowRight'
+    ? 1
+    : e.key === 'ArrowLeft'
+      ? -1
+      : 0
   if (!step)
     return
   e.preventDefault()

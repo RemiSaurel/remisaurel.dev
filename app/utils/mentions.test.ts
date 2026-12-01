@@ -34,7 +34,12 @@ describe('findMentionQuery', () => {
 })
 
 describe('matchNames', () => {
-  const names = ['Probability', 'Geometry', 'Géométrie', 'Algebra']
+  const names = [
+    'Probability',
+    'Geometry',
+    'Géométrie',
+    'Algebra',
+  ]
   const subjects = names.map((name, index) => ({ id: index + 1, name }))
   const only = (...wanted: string[]) => subjects.filter(subject => wanted.includes(subject.name))
 
@@ -79,12 +84,16 @@ describe('insertMention', () => {
 
 describe('toPrompt', () => {
   it('wraps a picked mention in a tag of its kind', () => {
-    expect(toPrompt('Who failed #Pythagoras ', [{ kind: 'subject', id: 2, name: 'Pythagoras' }]))
+    expect(toPrompt('Who failed #Pythagoras ', [
+      { kind: 'subject', id: 2, name: 'Pythagoras' },
+    ]))
       .toBe('Who failed <subject id="2">Pythagoras</subject> ')
   })
 
   it('wraps a mention at the end of the text', () => {
-    expect(toPrompt('Who failed #Pythagoras', [{ kind: 'subject', id: 2, name: 'Pythagoras' }]))
+    expect(toPrompt('Who failed #Pythagoras', [
+      { kind: 'subject', id: 2, name: 'Pythagoras' },
+    ]))
       .toBe('Who failed <subject id="2">Pythagoras</subject>')
   })
 
@@ -102,19 +111,25 @@ describe('toPrompt', () => {
   })
 
   it('leaves a picked mention that was edited afterwards', () => {
-    expect(toPrompt('Who failed #Pythagora ', [{ kind: 'subject', id: 2, name: 'Pythagoras' }]))
+    expect(toPrompt('Who failed #Pythagora ', [
+      { kind: 'subject', id: 2, name: 'Pythagoras' },
+    ]))
       .toBe('Who failed #Pythagora ')
   })
 
   it('reads a name with special characters literally', () => {
-    expect(toPrompt('See #Maths (2) $& now', [{ kind: 'subject', id: 7, name: 'Maths (2) $&' }]))
+    expect(toPrompt('See #Maths (2) $& now', [
+      { kind: 'subject', id: 7, name: 'Maths (2) $&' },
+    ]))
       .toBe('See <subject id="7">Maths (2) $&</subject> now')
   })
 })
 
 describe('parsePrompt', () => {
   it('keeps a prompt without tag as one part', () => {
-    expect(parsePrompt('Who is the best?')).toEqual([{ text: 'Who is the best?' }])
+    expect(parsePrompt('Who is the best?')).toEqual([
+      { text: 'Who is the best?' },
+    ])
   })
 
   it('splits words and tagged names in reading order', () => {
@@ -136,10 +151,14 @@ describe('parsePrompt', () => {
   })
 
   it('leaves an unknown tag as words', () => {
-    expect(parsePrompt('<skill id="2">Adding</skill>')).toEqual([{ text: '<skill id="2">Adding</skill>' }])
+    expect(parsePrompt('<skill id="2">Adding</skill>')).toEqual([
+      { text: '<skill id="2">Adding</skill>' },
+    ])
   })
 
   it('leaves a tag without id as words', () => {
-    expect(parsePrompt('<subject>Algebra</subject>')).toEqual([{ text: '<subject>Algebra</subject>' }])
+    expect(parsePrompt('<subject>Algebra</subject>')).toEqual([
+      { text: '<subject>Algebra</subject>' },
+    ])
   })
 })

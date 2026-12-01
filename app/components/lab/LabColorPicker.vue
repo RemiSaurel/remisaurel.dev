@@ -24,11 +24,17 @@ const linked = ref(true)
 const hex = computed(() => model.value[theme.value])
 
 function setHex(value: string) {
-  const other: ArtTheme = theme.value === 'light' ? 'dark' : 'light'
+  const other: ArtTheme = theme.value === 'light'
+    ? 'dark'
+    : 'light'
   model.value = {
     ...model.value,
     [theme.value]: value,
-    ...(linked.value ? { [other]: counterpartColor(value, other) } : {}),
+    ...(linked.value
+      ? {
+          [other]: counterpartColor(value, other),
+        }
+      : {}),
   }
 }
 
@@ -41,7 +47,10 @@ watch(hex, (value) => {
 })
 
 function setHsv(patch: Partial<Hsv>) {
-  hsv.value = { ...hsv.value, ...patch }
+  hsv.value = {
+    ...hsv.value,
+    ...patch,
+  }
   setHex(rgbToHex(hsvToRgb(hsv.value)))
 }
 
@@ -83,23 +92,37 @@ function onHueDown(event: PointerEvent) {
 
 function arrows(event: KeyboardEvent) {
   const amount = event.shiftKey ? 0.1 : 0.01
-  const map: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }
+  const map: Record<string, [number, number]> = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, 1],
+    ArrowDown: [0, -1],
+  }
   const direction = map[event.key]
   if (direction)
     event.preventDefault()
-  return direction ? [direction[0] * amount, direction[1] * amount] as const : null
+  return direction
+    ? [direction[0] * amount, direction[1] * amount] as const
+    : null
 }
 
 function onFieldKeydown(event: KeyboardEvent) {
   const delta = arrows(event)
-  if (delta)
-    setHsv({ s: clamp01(hsv.value.s + delta[0]), v: clamp01(hsv.value.v + delta[1]) })
+  if (delta) {
+    setHsv({
+      s: clamp01(hsv.value.s + delta[0]),
+      v: clamp01(hsv.value.v + delta[1]),
+    })
+  }
 }
 
 function onHueKeydown(event: KeyboardEvent) {
   const delta = arrows(event)
-  if (delta)
-    setHsv({ h: Math.min(360, Math.max(0, hsv.value.h + (delta[0] || delta[1]) * 360)) })
+  if (delta) {
+    setHsv({
+      h: Math.min(360, Math.max(0, hsv.value.h + (delta[0] || delta[1]) * 360)),
+    })
+  }
 }
 
 // Hex field: typed freely, applied on Enter or blur, reverted when it isn't a color

@@ -27,7 +27,10 @@ function cycleSpeed() {
 
 function togglePlay() {
   props.player.toggle()
-  play('toggle', { direction: props.player.playing.value ? 'forward' : 'back', emphasis: 'subtle' })
+  play('toggle', {
+    direction: props.player.playing.value ? 'forward' : 'back',
+    emphasis: 'subtle',
+  })
 }
 
 // One beat at a time: pauses, then runs to the next thing that resolves

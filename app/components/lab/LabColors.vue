@@ -15,14 +15,20 @@ const resolved = computed(() => selectedNodes.value.map((node) => {
 /** The color to mark: only when every selected node agrees. */
 const current = computed<ArtNodeColor | null>(() => {
   const first = resolved.value[0]?.color
-  return first && resolved.value.every(item => sameColor(item.color, first)) ? first : null
+  return first && resolved.value.every(item => sameColor(item.color, first))
+    ? first
+    : null
 })
 
-const currentCustom = computed(() => current.value && typeof current.value === 'object' ? current.value : null)
+const currentCustom = computed(() => current.value && typeof current.value === 'object'
+  ? current.value
+  : null)
 
 const inheritedFrom = computed(() => {
   const sources = resolved.value.map(item => item.from)
-  return sources.every(source => source && source === sources[0]) ? sources[0]! : null
+  return sources.every(source => source && source === sources[0])
+    ? sources[0]!
+    : null
 })
 
 const inGroup = computed(() => selectedNodes.value.some(node => !!entry(node.id)?.parent))
@@ -34,19 +40,28 @@ const caption = computed(() => {
   const label = typeof current.value === 'string'
     ? ART_COLORS[current.value].label
     : current.value[canvasTheme.value].toUpperCase()
-  return inheritedFrom.value ? `${label}, from ${inheritedFrom.value.name}` : label
+  return inheritedFrom.value
+    ? `${label}, from ${inheritedFrom.value.name}`
+    : label
 })
 
 function pick(color: ArtNodeColor) {
   // At the root, ink is the default: storing it would only add noise to the JSON
-  colorSelected(color === 'ink' && !inGroup.value ? null : color)
+  colorSelected(color === 'ink' && !inGroup.value
+    ? null
+    : color)
 }
 
 // Arrow keys move through the palette like any radio group, and pick as they go
 const swatches = useTemplateRef<HTMLButtonElement[]>('swatches')
 
 function onKeydown(event: KeyboardEvent, index: number) {
-  const offset = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+  const offset = {
+    ArrowRight: 1,
+    ArrowDown: 1,
+    ArrowLeft: -1,
+    ArrowUp: -1,
+  }[event.key]
   if (!offset)
     return
   event.preventDefault()
@@ -56,19 +71,27 @@ function onKeydown(event: KeyboardEvent, index: number) {
   swatches.value?.[next]?.focus()
 }
 
-const focusIndex = computed(() => current.value && typeof current.value === 'string' ? ART_COLOR_ORDER.indexOf(current.value) : 0)
+const focusIndex = computed(() => current.value && typeof current.value === 'string'
+  ? ART_COLOR_ORDER.indexOf(current.value)
+  : 0)
 
 // Custom colors
 
 const pickerOpen = ref(false)
 /** What the picker edits: the selection's own custom color, or a copy of what it shows now. */
-const draft = ref<ArtCustomColor>({ ...colorPair('ink') })
+const draft = ref<ArtCustomColor>({
+  ...colorPair('ink'),
+})
 
 watch(pickerOpen, (open) => {
-  if (open)
-    draft.value = { ...colorPair(current.value ?? 'ink') }
-  else
+  if (open) {
+    draft.value = {
+      ...colorPair(current.value ?? 'ink'),
+    }
+  }
+  else {
     commit()
+  }
 })
 
 const pickerModel = computed({
@@ -106,7 +129,12 @@ function onPickerKeydown(event: KeyboardEvent) {
     pickerOpen.value = false
 }
 
-const POPOVER_CONTENT = { side: 'bottom', align: 'end', sideOffset: 6, collisionPadding: 16 } as const
+const POPOVER_CONTENT = {
+  side: 'bottom',
+  align: 'end',
+  sideOffset: 6,
+  collisionPadding: 16,
+} as const
 const POPOVER_UI = { content: 'rounded-none bg-white shadow-lg ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800' }
 </script>
 

@@ -69,7 +69,9 @@ function onItemEnter(event: PointerEvent, index: number) {
     return
 
   clearTimeout(showTimer)
-  const delay = Date.now() - lastHiddenAt < TOOLTIP_GRACE ? 0 : TOOLTIP_DELAY
+  const delay = Date.now() - lastHiddenAt < TOOLTIP_GRACE
+    ? 0
+    : TOOLTIP_DELAY
   showTimer = setTimeout(() => {
     tooltipVisible.value = true
   }, delay)

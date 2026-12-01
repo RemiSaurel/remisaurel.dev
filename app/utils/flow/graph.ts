@@ -19,7 +19,9 @@ export function stagesOf(ids: readonly string[], edges: readonly FlowEdgeSpec[])
       return 0
     visiting.add(id)
     const parents = edges.filter(e => e.to === id && ids.includes(e.from))
-    const value = parents.length ? Math.max(...parents.map(e => of(e.from))) + 1 : 0
+    const value = parents.length
+      ? Math.max(...parents.map(e => of(e.from))) + 1
+      : 0
     visiting.delete(id)
     stage.set(id, value)
     return value
@@ -43,7 +45,9 @@ export function lineageOf(id: string, edges: readonly FlowEdgeSpec[]): { nodes: 
   const through = new Set<string>()
   const walk = (from: string, forward: boolean) => {
     for (const edge of edges) {
-      const [here, next] = forward ? [edge.from, edge.to] : [edge.to, edge.from]
+      const [here, next] = forward
+        ? [edge.from, edge.to]
+        : [edge.to, edge.from]
       if (here !== from || through.has(edgeId(edge)))
         continue
       through.add(edgeId(edge))
@@ -77,7 +81,9 @@ export function neighbourIn(direction: FlowDirection, from: string, centres: Rea
       ? [-dx, dy]
       : direction === 'right'
         ? [dx, dy]
-        : direction === 'up' ? [-dy, dx] : [dy, dx]
+        : direction === 'up'
+          ? [-dy, dx]
+          : [dy, dx]
     if (along <= 0 || Math.abs(across) > along)
       continue
     const score = along + Math.abs(across) * 2

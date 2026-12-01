@@ -11,14 +11,82 @@ import type { FlowGraph } from '~/utils/flow/types'
 // Two rows: what happens on the school's side on top, what the agents do below.
 const graph: FlowGraph = {
   nodes: [
-    { id: 'anonymizer', x: 0, y: 0, kicker: 'Local · step 1', title: 'Anonymizer', icon: 'lucide:eye-off', detail: 'names to labels' },
-    { id: 'table', x: 352, y: 0, kicker: 'Local', title: 'Name table', icon: 'lucide:table-2', detail: 'label to learner' },
-    { id: 'reidentifier', x: 705, y: 0, kicker: 'Local · step 5', title: 'Re-identifier', icon: 'lucide:eye', detail: 'labels back to names' },
-    { id: 'clarification', x: 0, y: 200, kicker: 'Mistral API · step 2', title: 'Clarification', icon: 'lucide:shield-check', detail: 'moderates, rewrites', think: true },
-    { id: 'sql', x: 235, y: 200, kicker: 'Mistral API · step 3', title: 'SQL-gen', icon: 'lucide:database', detail: 'writes and runs SQL', think: true },
-    { id: 'explanation', x: 470, y: 200, kicker: 'Mistral API · step 4', title: 'Explanation', icon: 'lucide:message-circle-more', detail: 'rows into a sentence', think: true },
-    { id: 'evaluator', x: 705, y: 200, kicker: 'Mistral API · step 5', title: 'Evaluator', icon: 'lucide:scale', detail: 'relevant or not', think: true },
-    { id: 'reply', x: 940, y: 100, kicker: 'Local · step 6', title: 'Reply', icon: 'lucide:send', detail: 'to the teacher' },
+    {
+      id: 'anonymizer',
+      x: 0,
+      y: 0,
+      kicker: 'Local · step 1',
+      title: 'Anonymizer',
+      icon: 'lucide:eye-off',
+      detail: 'names to labels',
+    },
+    {
+      id: 'table',
+      x: 352,
+      y: 0,
+      kicker: 'Local',
+      title: 'Name table',
+      icon: 'lucide:table-2',
+      detail: 'label to learner',
+    },
+    {
+      id: 'reidentifier',
+      x: 705,
+      y: 0,
+      kicker: 'Local · step 5',
+      title: 'Re-identifier',
+      icon: 'lucide:eye',
+      detail: 'labels back to names',
+    },
+    {
+      id: 'clarification',
+      x: 0,
+      y: 200,
+      kicker: 'Mistral API · step 2',
+      title: 'Clarification',
+      icon: 'lucide:shield-check',
+      detail: 'moderates, rewrites',
+      think: true,
+    },
+    {
+      id: 'sql',
+      x: 235,
+      y: 200,
+      kicker: 'Mistral API · step 3',
+      title: 'SQL-gen',
+      icon: 'lucide:database',
+      detail: 'writes and runs SQL',
+      think: true,
+    },
+    {
+      id: 'explanation',
+      x: 470,
+      y: 200,
+      kicker: 'Mistral API · step 4',
+      title: 'Explanation',
+      icon: 'lucide:message-circle-more',
+      detail: 'rows into a sentence',
+      think: true,
+    },
+    {
+      id: 'evaluator',
+      x: 705,
+      y: 200,
+      kicker: 'Mistral API · step 5',
+      title: 'Evaluator',
+      icon: 'lucide:scale',
+      detail: 'relevant or not',
+      think: true,
+    },
+    {
+      id: 'reply',
+      x: 940,
+      y: 100,
+      kicker: 'Local · step 6',
+      title: 'Reply',
+      icon: 'lucide:send',
+      detail: 'to the teacher',
+    },
   ],
   edges: [
     { from: 'anonymizer', to: 'table' },
@@ -91,7 +159,11 @@ const TRACES: Record<Version, Trace> = {
       { text: '    OR l.name LIKE \'Pierre%\')', key: true },
       ...TAIL,
     ],
-    rows: [['Jean Moreau', '2.0'], ['Jean Martin', '5.5'], ['Pierre Roux', '6.0']],
+    rows: [
+      ['Jean Moreau', '2.0'],
+      ['Jean Martin', '5.5'],
+      ['Pierre Roux', '6.0'],
+    ],
     written: 'Jean Moreau did worst on Pythagoras, with an average of 2.0/10.',
     shown: 'Jean Moreau did worst on Pythagoras, with an average of 2.0/10.',
     answerAbout: 'Jean Moreau',
@@ -110,14 +182,21 @@ const TRACES: Record<Version, Trace> = {
       { text: '  AND l.id IN (13, 16, 17)', key: true },
       ...TAIL,
     ],
-    rows: [['L13', '5.5'], ['L17', '6.0']],
+    rows: [
+      ['L13', '5.5'],
+      ['L17', '6.0'],
+    ],
     written: 'L13 did worst on Pythagoras, with an average of 5.5/10.',
     shown: 'Jean Martin did worst on Pythagoras, with an average of 5.5/10.',
     answerAbout: 'Jean Martin',
     right: true,
     sees: 'ids only',
     leaks: false,
-    table: [['L13', 'Jean Martin'], ['L16', 'Marie Dupont'], ['L17', 'Pierre Roux']],
+    table: [
+      ['L13', 'Jean Martin'],
+      ['L16', 'Marie Dupont'],
+      ['L17', 'Pierre Roux'],
+    ],
   },
 }
 
@@ -130,7 +209,12 @@ const version = ref<Version>('free')
 const trace = computed(() => TRACES[version.value])
 
 const player = useFlowPlayer()
-useFlowDemo(graph, player, { rows: 1, edgeSeconds: 0.8, thinkSeconds: 0.9, restSeconds: 3 })
+useFlowDemo(graph, player, {
+  rows: 1,
+  edgeSeconds: 0.8,
+  thinkSeconds: 0.9,
+  restSeconds: 3,
+})
 const selected = ref<string | null>(null)
 </script>
 

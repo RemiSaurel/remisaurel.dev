@@ -27,13 +27,69 @@ interface PieceDef {
  * rather than hand-transcribed, so every state is guaranteed geometrically consistent.
  */
 const PIECE_DEFS: Record<PieceId, PieceDef> = {
-  I: { size: 4, cells: [[1, 0], [1, 1], [1, 2], [1, 3]] },
-  O: { size: 2, cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
-  T: { size: 3, cells: [[0, 1], [1, 0], [1, 1], [1, 2]] },
-  S: { size: 3, cells: [[0, 1], [0, 2], [1, 0], [1, 1]] },
-  Z: { size: 3, cells: [[0, 0], [0, 1], [1, 1], [1, 2]] },
-  J: { size: 3, cells: [[0, 0], [1, 0], [1, 1], [1, 2]] },
-  L: { size: 3, cells: [[0, 2], [1, 0], [1, 1], [1, 2]] },
+  I: {
+    size: 4,
+    cells: [
+      [1, 0],
+      [1, 1],
+      [1, 2],
+      [1, 3],
+    ],
+  },
+  O: {
+    size: 2,
+    cells: [
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [1, 1],
+    ],
+  },
+  T: {
+    size: 3,
+    cells: [
+      [0, 1],
+      [1, 0],
+      [1, 1],
+      [1, 2],
+    ],
+  },
+  S: {
+    size: 3,
+    cells: [
+      [0, 1],
+      [0, 2],
+      [1, 0],
+      [1, 1],
+    ],
+  },
+  Z: {
+    size: 3,
+    cells: [
+      [0, 0],
+      [0, 1],
+      [1, 1],
+      [1, 2],
+    ],
+  },
+  J: {
+    size: 3,
+    cells: [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [1, 2],
+    ],
+  },
+  L: {
+    size: 3,
+    cells: [
+      [0, 2],
+      [1, 0],
+      [1, 1],
+      [1, 2],
+    ],
+  },
 }
 
 export const PIECE_IDS = Object.keys(PIECE_DEFS) as PieceId[]
@@ -74,7 +130,12 @@ export function createBag(): PieceId[] {
 
 export function spawnPiece(id: PieceId): PieceState {
   const { size } = PIECE_DEFS[id]
-  return { id, rotation: 0, row: 0, col: Math.floor((BOARD_COLS - size) / 2) }
+  return {
+    id,
+    rotation: 0,
+    row: 0,
+    col: Math.floor((BOARD_COLS - size) / 2),
+  }
 }
 
 export function collides(board: Board, piece: PieceState): boolean {
@@ -89,7 +150,9 @@ export function collides(board: Board, piece: PieceState): boolean {
 
 export function tryMove(board: Board, piece: PieceState, dr: number, dc: number): PieceState | null {
   const candidate: PieceState = { ...piece, row: piece.row + dr, col: piece.col + dc }
-  return collides(board, candidate) ? null : candidate
+  return collides(board, candidate)
+    ? null
+    : candidate
 }
 
 /** Naive wall kick: try the natural rotation, then nudge up to two columns either way. */
@@ -138,7 +201,13 @@ export function clearFullRows(board: Board): { board: Board, rows: number[] } {
 
   const remaining = board.filter((_, index) => !rows.includes(index))
   const cleared = Array.from({ length: rows.length }, () => Array.from({ length: BOARD_COLS }).fill(null))
-  return { board: [...cleared, ...remaining], rows }
+  return {
+    board: [
+      ...cleared,
+      ...remaining,
+    ],
+    rows,
+  }
 }
 
 const LINE_SCORES = [0, 100, 300, 500, 800]

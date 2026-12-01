@@ -53,12 +53,29 @@ export interface TraceSummary {
   after: Tally
 }
 
-export const emptyTally = (): Tally => ({ stroke: 0, label: 0, renamed: 0, moved: 0, recolored: 0, unlabel: 0, undo: 0, redo: 0, clear: 0, help: 0 })
+export function emptyTally(): Tally {
+  return {
+    stroke: 0,
+    label: 0,
+    renamed: 0,
+    moved: 0,
+    recolored: 0,
+    unlabel: 0,
+    undo: 0,
+    redo: 0,
+    clear: 0,
+    help: 0,
+  }
+}
 
 function keyOf(event: DrawingEvent): keyof Tally {
   if (event.type !== 'relabel')
     return event.type
-  return event.detail === 'recolored' ? 'recolored' : event.detail === 'renamed' ? 'renamed' : 'moved'
+  return event.detail === 'recolored'
+    ? 'recolored'
+    : event.detail === 'renamed'
+      ? 'renamed'
+      : 'moved'
 }
 
 export function tallyOf(events: DrawingEvent[]): Tally {
@@ -71,7 +88,12 @@ export function tallyOf(events: DrawingEvent[]): Tally {
 /** The detail the counter logs, `counter 3/6`. Anything else is not a count */
 export function parseCounter(detail?: string): { named: number, of: number } | null {
   const match = /^counter (\d+)\/(\d+)$/.exec(detail ?? '')
-  return match ? { named: Number(match[1]), of: Number(match[2]) } : null
+  return match
+    ? {
+        named: Number(match[1]),
+        of: Number(match[2]),
+      }
+    : null
 }
 
 export function summarize(events: DrawingEvent[]): TraceSummary {
@@ -80,7 +102,9 @@ export function summarize(events: DrawingEvent[]): TraceSummary {
   let previous: number | null = null
 
   events.forEach((event, index) => {
-    const count = event.type === 'help' ? parseCounter(event.detail) : null
+    const count = event.type === 'help'
+      ? parseCounter(event.detail)
+      : null
     if (!count)
       return
     const since = tallyOf(events.slice(from, index).filter(e => e.type !== 'help'))
@@ -89,7 +113,9 @@ export function summarize(events: DrawingEvent[]): TraceSummary {
       t: event.t,
       ...count,
       since,
-      delta: previous === null ? null : count.named - previous,
+      delta: previous === null
+        ? null
+        : count.named - previous,
       onlyRenames: previous !== null && since.renamed > 0 && !since.stroke && !since.label,
     })
     from = index + 1
@@ -127,13 +153,21 @@ export interface TallyEntry {
 export function tallyEntries(tally: Tally): TallyEntry[] {
   return NOUNS
     .filter(([key]) => tally[key] > 0)
-    .map(([key, one, many]) => ({ key, count: tally[key], noun: tally[key] === 1 ? one : many }))
+    .map(([key, one, many]) => ({
+      key,
+      count: tally[key],
+      noun: tally[key] === 1
+        ? one
+        : many,
+    }))
 }
 
 /** "3 strokes, 1 label added", or "nothing" when no act is counted */
 export function describeTally(tally: Tally): string {
   const parts = tallyEntries(tally).map(({ count, noun }) => `${count} ${noun}`)
-  return parts.length ? parts.join(', ') : 'nothing'
+  return parts.length
+    ? parts.join(', ')
+    : 'nothing'
 }
 
 /** 75000 -> "1:15" */

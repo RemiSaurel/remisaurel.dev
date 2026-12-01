@@ -5,14 +5,80 @@ import type { FlowGraph } from '~/utils/flow/types'
 // workflow and the responses, grades and skills below are mocked.
 const graph: FlowGraph = {
   nodes: [
-    { id: 'response', x: 0, y: 112, kicker: 'Learner', title: 'Response', icon: 'lucide:graduation-cap', detail: 'written by the learner' },
-    { id: 'mcq', x: 280, y: 0, kicker: 'Step 1', title: 'MCQ scores', icon: 'lucide:list-checks', detail: 'automatic, no AI' },
-    { id: 'ai', x: 280, y: 224, kicker: 'Step 1', title: 'AI', icon: 'lucide:bot', detail: 'grades the response', think: true },
-    { id: 'binary', x: 560, y: 0, kicker: 'Grade', title: '{0, 1}', icon: 'lucide:circle-check', detail: 'right or wrong' },
-    { id: 'score', x: 560, y: 150, kicker: 'Grade', title: '[0, 1]', icon: 'lucide:gauge', detail: 'partial credit' },
-    { id: 'skills', x: 560, y: 300, kicker: 'Grade', title: 'Skills', icon: 'lucide:sprout', detail: 'mastery level per skill' },
-    { id: 'teacher', x: 840, y: 224, kicker: 'Review', title: 'Teacher', icon: 'lucide:user-pen', detail: 'edits and validates', think: true },
-    { id: 'view', x: 1120, y: 112, kicker: 'Output', title: 'Learner view', icon: 'lucide:eye', detail: 'sees what is validated' },
+    {
+      id: 'response',
+      x: 0,
+      y: 112,
+      kicker: 'Learner',
+      title: 'Response',
+      icon: 'lucide:graduation-cap',
+      detail: 'written by the learner',
+    },
+    {
+      id: 'mcq',
+      x: 280,
+      y: 0,
+      kicker: 'Step 1',
+      title: 'MCQ scores',
+      icon: 'lucide:list-checks',
+      detail: 'automatic, no AI',
+    },
+    {
+      id: 'ai',
+      x: 280,
+      y: 224,
+      kicker: 'Step 1',
+      title: 'AI',
+      icon: 'lucide:bot',
+      detail: 'grades the response',
+      think: true,
+    },
+    {
+      id: 'binary',
+      x: 560,
+      y: 0,
+      kicker: 'Grade',
+      title: '{0, 1}',
+      icon: 'lucide:circle-check',
+      detail: 'right or wrong',
+    },
+    {
+      id: 'score',
+      x: 560,
+      y: 150,
+      kicker: 'Grade',
+      title: '[0, 1]',
+      icon: 'lucide:gauge',
+      detail: 'partial credit',
+    },
+    {
+      id: 'skills',
+      x: 560,
+      y: 300,
+      kicker: 'Grade',
+      title: 'Skills',
+      icon: 'lucide:sprout',
+      detail: 'mastery level per skill',
+    },
+    {
+      id: 'teacher',
+      x: 840,
+      y: 224,
+      kicker: 'Review',
+      title: 'Teacher',
+      icon: 'lucide:user-pen',
+      detail: 'edits and validates',
+      think: true,
+    },
+    {
+      id: 'view',
+      x: 1120,
+      y: 112,
+      kicker: 'Output',
+      title: 'Learner view',
+      icon: 'lucide:eye',
+      detail: 'sees what is validated',
+    },
   ],
   edges: [
     { from: 'response', to: 'mcq' },
@@ -37,11 +103,41 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  { id: 'r01', response: 'Photosynthesis turns light into chemical energy…', mcq: 1, score: 0.9, skills: ['Energy conversion', 'Vocabulary'] },
-  { id: 'r02', response: 'Plants eat sunlight to grow bigger and…', mcq: 0, score: 0.4, skills: ['Energy conversion'] },
-  { id: 'r03', response: 'Chlorophyll absorbs mostly red and blue light…', mcq: 1, score: 1, skills: ['Light absorption', 'Vocabulary'] },
-  { id: 'r04', response: 'It happens in the mitochondria of the leaf…', mcq: 0, score: 0.2, skills: ['Cell organelles'] },
-  { id: 'r05', response: 'CO2 and water become glucose and oxygen…', mcq: 1, score: 0.75, skills: ['Reactants and products'] },
+  {
+    id: 'r01',
+    response: 'Photosynthesis turns light into chemical energy…',
+    mcq: 1,
+    score: 0.9,
+    skills: ['Energy conversion', 'Vocabulary'],
+  },
+  {
+    id: 'r02',
+    response: 'Plants eat sunlight to grow bigger and…',
+    mcq: 0,
+    score: 0.4,
+    skills: ['Energy conversion'],
+  },
+  {
+    id: 'r03',
+    response: 'Chlorophyll absorbs mostly red and blue light…',
+    mcq: 1,
+    score: 1,
+    skills: ['Light absorption', 'Vocabulary'],
+  },
+  {
+    id: 'r04',
+    response: 'It happens in the mitochondria of the leaf…',
+    mcq: 0,
+    score: 0.2,
+    skills: ['Cell organelles'],
+  },
+  {
+    id: 'r05',
+    response: 'CO2 and water become glucose and oxygen…',
+    mcq: 1,
+    score: 0.75,
+    skills: ['Reactants and products'],
+  },
 ]
 
 const player = useFlowPlayer()
@@ -58,7 +154,9 @@ const seen = computed(() => ROWS.slice(0, cycle.value))
 function dotState(index: number) {
   if (index < cycle.value)
     return 'done'
-  return index === row.value && Object.values(player.status.value).includes('running') ? 'running' : 'pending'
+  return index === row.value && Object.values(player.status.value).includes('running')
+    ? 'running'
+    : 'pending'
 }
 </script>
 

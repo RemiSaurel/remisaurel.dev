@@ -10,7 +10,11 @@ function contentPaths(dir: string) {
     .filter(file => dir !== 'explorations' || /^status:\s*(?:wip|published)\s*$/m.test(readFileSync(`content/${dir}/${file}`, 'utf8')))
     .map(file => `/${dir}/${file.replace(/\.md$/, '')}`)
 }
-const ogImageRoutes = [...Object.keys(SEO_PAGES), ...contentPaths('posts'), ...contentPaths('explorations')].map(ogImagePath)
+const ogImageRoutes = [
+  ...Object.keys(SEO_PAGES),
+  ...contentPaths('posts'),
+  ...contentPaths('explorations'),
+].map(ogImagePath)
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -18,7 +22,9 @@ export default defineNuxtConfig({
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'en' },
-      link: [{ rel: 'icon', href: '/favicon.png' }],
+      link: [
+        { rel: 'icon', href: '/favicon.png' },
+      ],
     },
   },
   runtimeConfig: {
@@ -87,7 +93,13 @@ export default defineNuxtConfig({
   ],
   icon: {
     serverBundle: {
-      collections: ['uil', 'lucide', 'logos', 'simple-icons', 'academicons'],
+      collections: [
+        'uil',
+        'lucide',
+        'logos',
+        'simple-icons',
+        'academicons',
+      ],
     },
     clientBundle: {
       scan: true,
@@ -111,10 +123,27 @@ export default defineNuxtConfig({
       subsets: ['latin', 'latin-ext'],
     },
     families: [
-      { name: 'Instrument Sans', provider: 'google', weights: [400, 500, 600, 700] },
-      { name: 'Caveat', provider: 'google', weights: [600, 700] },
-      { name: 'Fraunces', provider: 'google', weights: [400, 500, 600] },
-      { name: 'Newsreader', provider: 'google', weights: [400, 500], styles: ['italic'] },
+      {
+        name: 'Instrument Sans',
+        provider: 'google',
+        weights: [400, 500, 600, 700],
+      },
+      {
+        name: 'Caveat',
+        provider: 'google',
+        weights: [600, 700],
+      },
+      {
+        name: 'Fraunces',
+        provider: 'google',
+        weights: [400, 500, 600],
+      },
+      {
+        name: 'Newsreader',
+        provider: 'google',
+        weights: [400, 500],
+        styles: ['italic'],
+      },
     ],
   },
 

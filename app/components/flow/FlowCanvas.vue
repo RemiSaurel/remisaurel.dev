@@ -67,7 +67,9 @@ watch(() => props.player?.playing.value, (on) => {
 const statusOf = (id: string): FlowStatus => props.player?.status.value[id] ?? 'idle'
 const byId = computed(() => new Map(props.graph.nodes.map(node => [node.id, node])))
 const stages = computed(() => stagesOf(props.graph.nodes.map(node => node.id), props.graph.edges))
-const selectedNode = computed(() => (selected.value ? byId.value.get(selected.value) ?? null : null))
+const selectedNode = computed(() => (selected.value
+  ? byId.value.get(selected.value) ?? null
+  : null))
 
 // --- Sizes: measured, so edges meet the nodes whatever their content ---
 
@@ -113,12 +115,16 @@ function target(id: string): FlowPoint {
 function positionOf(id: string): FlowPoint {
   void frame.value
   const shown = display.get(id)
-  return shown ? { x: shown.x.x, y: shown.y.x } : target(id)
+  return shown
+    ? { x: shown.x.x, y: shown.y.x }
+    : target(id)
 }
 
 function springTick(now: number) {
   springRaf = 0
-  const dt = springLast ? Math.min((now - springLast) / 1000, 1 / 30) : 1 / 60
+  const dt = springLast
+    ? Math.min((now - springLast) / 1000, 1 / 30)
+    : 1 / 60
   springLast = now
   let moving = false
   for (const [id, shown] of display) {
@@ -146,7 +152,10 @@ function springAll() {
   for (const node of props.graph.nodes) {
     if (!display.has(node.id)) {
       const at = positionOf(node.id)
-      display.set(node.id, { x: { x: at.x, v: 0 }, y: { x: at.y, v: 0 } })
+      display.set(node.id, {
+        x: { x: at.x, v: 0 },
+        y: { x: at.y, v: 0 },
+      })
     }
   }
   if (!springRaf)
@@ -164,7 +173,10 @@ function resetLayout() {
 // --- Edges, loop and balls ---
 
 function rectOf(id: string): FlowRect {
-  return { ...positionOf(id), ...sizeOf(id) }
+  return {
+    ...positionOf(id),
+    ...sizeOf(id),
+  }
 }
 
 const edges = computed(() => props.graph.edges.map((edge) => {
@@ -186,7 +198,10 @@ const loop = computed(() => {
   const floor = Math.max(...props.graph.nodes.map(node => rectOf(node.id).y + rectOf(node.id).height)) + LOOP_GAP
   const a = rectOf(spec.from)
   const b = rectOf(spec.to)
-  return { ...spec, ...loopPath({ x: a.x + a.width / 2, y: a.y + a.height }, { x: b.x + b.width / 2, y: b.y + b.height }, floor) }
+  return {
+    ...spec,
+    ...loopPath({ x: a.x + a.width / 2, y: a.y + a.height }, { x: b.x + b.width / 2, y: b.y + b.height }, floor),
+  }
 })
 
 const pathEls = new Map<string, SVGPathElement>()
@@ -204,8 +219,12 @@ const pathLengths = new WeakMap<SVGPathElement, { d: string | null, length: numb
 function lengthOf(path: SVGPathElement) {
   const d = path.getAttribute('d')
   let cached = pathLengths.get(path)
-  if (cached?.d !== d)
-    pathLengths.set(path, cached = { d, length: path.getTotalLength() })
+  if (cached?.d !== d) {
+    pathLengths.set(path, cached = {
+      d,
+      length: path.getTotalLength(),
+    })
+  }
   return cached.length
 }
 
@@ -219,12 +238,14 @@ const balls = computed(() => {
       return []
     const length = lengthOf(path)
     const point = path.getPointAtLength(easeInOut(packet.t) * length)
-    return [{
-      id: packet.id,
-      loop: packet.edge === LOOP_EDGE,
-      transform: `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)})`,
-      opacity: Math.min(1, packet.t / FADE, (1 - packet.t) / FADE),
-    }]
+    return [
+      {
+        id: packet.id,
+        loop: packet.edge === LOOP_EDGE,
+        transform: `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)})`,
+        opacity: Math.min(1, packet.t / FADE, (1 - packet.t) / FADE),
+      },
+    ]
   })
 })
 
@@ -232,13 +253,17 @@ const balls = computed(() => {
 // Kept as the same Set while the busy edges don't change: packets move every frame, the edges rarely
 const hotEdges = computed<Set<string>>((previous) => {
   const next = new Set(props.player?.packets.value.map(packet => packet.edge) ?? [])
-  return previous && previous.size === next.size && [...next].every(edge => previous.has(edge)) ? previous : next
+  return previous && previous.size === next.size && [...next].every(edge => previous.has(edge))
+    ? previous
+    : next
 })
 
 // --- Hover: a node lights up everything it depends on and everything that depends on it ---
 
 const hovered = ref<string | null>(null)
-const lineage = computed(() => (hovered.value && !dragging.value ? lineageOf(hovered.value, props.graph.edges) : null))
+const lineage = computed(() => (hovered.value && !dragging.value
+  ? lineageOf(hovered.value, props.graph.edges)
+  : null))
 const dimmed = (id: string) => !!lineage.value && !lineage.value.nodes.has(id)
 const edgeDimmed = (id: string) => !!lineage.value && !lineage.value.edges.has(id)
 
@@ -258,7 +283,10 @@ const expanded = ref(false)
 // Growing into full screen or shrinking back: the canvas changes size every frame, and must not refit each time
 const morphing = ref(false)
 
-const insets = computed(() => ({ bottom: TOOLBAR, right: selectedNode.value ? PANEL : 0 }))
+const insets = computed(() => ({
+  bottom: TOOLBAR,
+  right: selectedNode.value ? PANEL : 0,
+}))
 
 function area(): FlowSize {
   return { width: root.value?.clientWidth ?? 0, height: root.value?.clientHeight ?? 0 }
@@ -273,7 +301,9 @@ function applyView(animate: boolean) {
   dots.value.style.backgroundPosition = `${view.x}px ${view.y}px`
   dots.value.style.backgroundSize = `${step}px ${step}px`
   // Dots closer than this read as a texture, not a grid
-  dots.value.style.opacity = step < 9 ? '0' : '1'
+  dots.value.style.opacity = step < 9
+    ? '0'
+    : '1'
   zoomPercent.value = Math.round(view.k * 100)
 }
 
@@ -289,8 +319,14 @@ function graphBounds() {
     const rect = rectOf(node.id)
     return { ...rect, y: rect.y - KICKER, height: rect.height + KICKER }
   })
-  if (loop.value)
-    rects.push({ x: loop.value.labelAt.x, y: loop.value.labelAt.y, width: 1, height: 16 })
+  if (loop.value) {
+    rects.push({
+      x: loop.value.labelAt.x,
+      y: loop.value.labelAt.y,
+      width: 1,
+      height: 16,
+    })
+  }
   return boundsOf(rects)
 }
 
@@ -320,8 +356,16 @@ function reveal(id: string, animate = true) {
   const bottom = (rect.y + rect.height) * view.k + view.y
   const maxRight = a.width - insets.value.right - pad
   const maxBottom = a.height - insets.value.bottom - pad
-  const dx = left < pad ? pad - left : right > maxRight ? maxRight - right : 0
-  const dy = top < pad ? pad - top : bottom > maxBottom ? maxBottom - bottom : 0
+  const dx = left < pad
+    ? pad - left
+    : right > maxRight
+      ? maxRight - right
+      : 0
+  const dy = top < pad
+    ? pad - top
+    : bottom > maxBottom
+      ? maxBottom - bottom
+      : 0
   if (dx || dy)
     setView({ ...view, x: view.x + dx, y: view.y + dy }, { animate })
 }
@@ -379,8 +423,20 @@ let suppressClick = false
 function onPointerDown(e: PointerEvent) {
   if (e.button !== 0 || (e.target as Element).closest('[data-flow-ui]'))
     return
-  const node = props.movable ? ((e.target as Element).closest<HTMLElement>('[data-flow-node]')?.dataset.id ?? null) : null
-  press = { id: e.pointerId, x: e.clientX, y: e.clientY, node, origin: node ? positionOf(node) : { x: 0, y: 0 }, view: { ...view }, active: false }
+  const node = props.movable
+    ? ((e.target as Element).closest<HTMLElement>('[data-flow-node]')?.dataset.id ?? null)
+    : null
+  press = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    node,
+    origin: node
+      ? positionOf(node)
+      : { x: 0, y: 0 },
+    view: { ...view },
+    active: false,
+  }
 }
 
 function onPointerMove(e: PointerEvent) {
@@ -407,7 +463,10 @@ function onPointerMove(e: PointerEvent) {
     next.set(press.node, at)
     manual.value = next
     // In the hand, not on a spring: the node follows the pointer exactly
-    display.set(press.node, { x: { x: at.x, v: 0 }, y: { x: at.y, v: 0 } })
+    display.set(press.node, {
+      x: { x: at.x, v: 0 },
+      y: { x: at.y, v: 0 },
+    })
     frame.value++
   }
   else {
@@ -433,7 +492,9 @@ function onClick(e: MouseEvent) {
   if (suppressClick || (e.target as Element).closest('[data-flow-ui]'))
     return
   const node = (e.target as Element).closest<HTMLElement>('[data-flow-node]')?.dataset.id ?? null
-  select(node === selected.value ? null : node)
+  select(node === selected.value
+    ? null
+    : node)
 }
 
 function select(id: string | null) {
@@ -467,7 +528,12 @@ useEventListener(root, 'wheel', (e: WheelEvent) => {
 
 // --- Keyboard ---
 
-const ARROWS: Record<string, FlowDirection> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
+const ARROWS: Record<string, FlowDirection> = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+}
 
 function focusNode(id: string) {
   nodeEls.get(id)?.focus({ preventScroll: true })
@@ -489,7 +555,10 @@ function onNodeKeydown(e: KeyboardEvent, id: string) {
     e.preventDefault()
     const centres = new Map(props.graph.nodes.map((node) => {
       const rect = rectOf(node.id)
-      return [node.id, { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }]
+      return [
+        node.id,
+        { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 },
+      ]
     }))
     const next = neighbourIn(direction, id, centres)
     if (next)
@@ -497,7 +566,9 @@ function onNodeKeydown(e: KeyboardEvent, id: string) {
   }
   else if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault()
-    select(selected.value === id ? null : id)
+    select(selected.value === id
+      ? null
+      : id)
   }
 }
 
@@ -536,7 +607,9 @@ function onKeydown(e: KeyboardEvent) {
 
 // --- Full screen: the same canvas, teleported over the page ---
 
-const scrollLock = useScrollLock(import.meta.client ? document.body : null)
+const scrollLock = useScrollLock(import.meta.client
+  ? document.body
+  : null)
 const expandButton = ref<{ $el: HTMLElement }>()
 
 // Same curve and length as the view gliding to its new fit, so the frame and the graph move as one
@@ -576,7 +649,12 @@ async function toggleExpanded() {
 
 onBeforeUnmount(() => (scrollLock.value = false))
 
-const STATUS_LABEL: Record<FlowStatus, string> = { idle: 'Waiting', running: 'Running', done: 'Done', error: 'Failed' }
+const STATUS_LABEL: Record<FlowStatus, string> = {
+  idle: 'Waiting',
+  running: 'Running',
+  done: 'Done',
+  error: 'Failed',
+}
 </script>
 
 <template>

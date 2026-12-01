@@ -70,7 +70,9 @@ const id = useId()
 
 const found = computed(() => findMentionQuery(text.value, cursor.value))
 const list = computed(() => (found.value ? LISTS[found.value.kind] : null))
-const options = computed(() => (found.value ? matchNames(LISTS[found.value.kind].items, found.value.query) : []))
+const options = computed(() => (found.value
+  ? matchNames(LISTS[found.value.kind].items, found.value.query)
+  : []))
 const open = computed(() => focused.value && !dismissed.value && !!found.value)
 
 const optionId = (index: number) => `${id}-option-${index}`
@@ -80,7 +82,9 @@ const prompt = computed(() => toPrompt(text.value, mentions.value))
 // The parts of the sent text, each tag with its rank among the tags
 const parts = computed(() => {
   let rank = 0
-  return parsePrompt(prompt.value).map(part => (part.kind ? { ...part, rank: rank++ } : part))
+  return parsePrompt(prompt.value).map(part => (part.kind
+    ? { ...part, rank: rank++ }
+    : part))
 })
 const recognized = computed(() => parts.value.filter(part => part.kind))
 
@@ -94,12 +98,19 @@ const handTyped = computed(() => (open.value
 const announcement = computed(() => {
   if (open.value && list.value) {
     const count = options.value.length
-    return count ? `${count} ${count === 1 ? 'match' : 'matches'} in ${list.value.title.toLowerCase()}` : 'No match'
+    return count
+      ? `${count} ${count === 1
+        ? 'match'
+        : 'matches'} in ${list.value.title.toLowerCase()}`
+      : 'No match'
   }
   if (handTyped.value.length)
     return `${handTyped.value.join(' ')} typed by hand, sent as plain text`
-  if (recognized.value.length)
-    return `${recognized.value.length} ${recognized.value.length === 1 ? 'mention' : 'mentions'} recognized`
+  if (recognized.value.length) {
+    return `${recognized.value.length} ${recognized.value.length === 1
+      ? 'mention'
+      : 'mentions'} recognized`
+  }
   return ''
 })
 
@@ -110,7 +121,13 @@ function light(event: PointerEvent, rank: number) {
 }
 
 // What a mention looks like while another one is lit
-const stateOf = (rank: number) => (hovered.value === null ? undefined : hovered.value === rank ? 'lit' : 'dim')
+function stateOf(rank: number) {
+  return hovered.value === null
+    ? undefined
+    : hovered.value === rank
+      ? 'lit'
+      : 'dim'
+}
 
 watch(options, () => (active.value = 0))
 

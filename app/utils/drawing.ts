@@ -29,12 +29,18 @@ export function inkOnDark(color: string): string {
   const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(color)?.[1]
   if (!hex)
     return color
-  const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex
+  const full = hex.length === 3
+    ? [...hex].map(c => c + c).join('')
+    : hex
   const [r, g, b] = [0, 2, 4].map((i) => {
     const channel = Number.parseInt(full.slice(i, i + 2), 16) / 255
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    return channel <= 0.03928
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4
   }) as [number, number, number]
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.05 ? '#f5f5f5' : color
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.05
+    ? '#f5f5f5'
+    : color
 }
 
 export const DEFAULT_INK: InkColor = INK_PALETTE[0]!.value
@@ -85,7 +91,12 @@ export const isZone = (label: Label): boolean => label.w !== undefined && label.
 
 /** The zone between two corners, whichever way it was dragged */
 export function zoneOf(a: { x: number, y: number }, b: { x: number, y: number }) {
-  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) }
+  return {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
+    w: Math.abs(a.x - b.x),
+    h: Math.abs(a.y - b.y),
+  }
 }
 
 /** Keeps a point, or a zone, inside the board. Only the position moves: the size stays */
@@ -109,16 +120,32 @@ export interface DrawingState extends Snapshot {
 }
 
 export function emptyDrawing(): DrawingState {
-  return { strokes: [], labels: [], past: [], future: [] }
+  return {
+    strokes: [],
+    labels: [],
+    past: [],
+    future: [],
+  }
 }
 
 function change(state: DrawingState, patch: Partial<Snapshot>): DrawingState {
   const { strokes, labels } = state
-  return { strokes, labels, ...patch, past: [...state.past, { strokes, labels }], future: [] }
+  return {
+    strokes,
+    labels,
+    ...patch,
+    past: [
+      ...state.past,
+      { strokes, labels },
+    ],
+    future: [],
+  }
 }
 
 export function commitStroke(state: DrawingState, stroke: Stroke): DrawingState {
-  return change(state, { strokes: [...state.strokes, stroke] })
+  return change(state, {
+    strokes: [...state.strokes, stroke],
+  })
 }
 
 /** Text trimmed and cut to length, a colour that ends up in the page checked, a zone too small made a point */
@@ -127,14 +154,27 @@ function cleanLabel(label: Label): Label | null {
   if (!text)
     return null
   const { w, h, ...rest } = label
-  const zone = w !== undefined && h !== undefined && w >= MIN_ZONE && h >= MIN_ZONE ? { w, h } : {}
-  return { ...rest, ...zone, text, color: isHexColor(label.color) ? label.color : DEFAULT_INK }
+  const zone = w !== undefined && h !== undefined && w >= MIN_ZONE && h >= MIN_ZONE
+    ? { w, h }
+    : {}
+  return {
+    ...rest,
+    ...zone,
+    text,
+    color: isHexColor(label.color)
+      ? label.color
+      : DEFAULT_INK,
+  }
 }
 
 /** A label with no text is not added */
 export function addLabel(state: DrawingState, label: Label): DrawingState {
   const clean = cleanLabel(label)
-  return clean ? change(state, { labels: [...state.labels, clean] }) : state
+  return clean
+    ? change(state, {
+        labels: [...state.labels, clean],
+      })
+    : state
 }
 
 /** Moves, recolours or renames a label, as one step of the history. A name emptied keeps the old one */
@@ -142,18 +182,34 @@ export function editLabel(state: DrawingState, id: number, patch: Partial<Pick<L
   const current = state.labels.find(label => label.id === id)
   if (!current)
     return state
-  const next = cleanLabel({ ...current, ...patch, text: patch.text?.trim() ? patch.text : current.text })
+  const next = cleanLabel({
+    ...current,
+    ...patch,
+    text: patch.text?.trim()
+      ? patch.text
+      : current.text,
+  })
   if (!next || (next.x === current.x && next.y === current.y && next.text === current.text && next.color === current.color))
     return state
-  return change(state, { labels: state.labels.map(label => label.id === id ? next : label) })
+  return change(state, {
+    labels: state.labels.map(label => label.id === id
+      ? next
+      : label),
+  })
 }
 
 export function removeLabel(state: DrawingState, id: number): DrawingState {
-  return state.labels.some(label => label.id === id) ? change(state, { labels: state.labels.filter(label => label.id !== id) }) : state
+  return state.labels.some(label => label.id === id)
+    ? change(state, {
+        labels: state.labels.filter(label => label.id !== id),
+      })
+    : state
 }
 
 export function clearDrawing(state: DrawingState): DrawingState {
-  return state.strokes.length || state.labels.length ? change(state, { strokes: [], labels: [] }) : state
+  return state.strokes.length || state.labels.length
+    ? change(state, { strokes: [], labels: [] })
+    : state
 }
 
 export function undo(state: DrawingState): DrawingState {
@@ -161,7 +217,14 @@ export function undo(state: DrawingState): DrawingState {
   if (!previous)
     return state
   const { strokes, labels } = state
-  return { ...previous, past: state.past.slice(0, -1), future: [...state.future, { strokes, labels }] }
+  return {
+    ...previous,
+    past: state.past.slice(0, -1),
+    future: [
+      ...state.future,
+      { strokes, labels },
+    ],
+  }
 }
 
 export function redo(state: DrawingState): DrawingState {
@@ -169,7 +232,14 @@ export function redo(state: DrawingState): DrawingState {
   if (!next)
     return state
   const { strokes, labels } = state
-  return { ...next, past: [...state.past, { strokes, labels }], future: state.future.slice(0, -1) }
+  return {
+    ...next,
+    past: [
+      ...state.past,
+      { strokes, labels },
+    ],
+    future: state.future.slice(0, -1),
+  }
 }
 
 // --- Replay: the thinking time between two acts is squeezed, so a replay shows the drawing, not the pauses ---
@@ -209,7 +279,9 @@ export function timelineOf(strokes: Stroke[], labels: Label[] = [], maxGap = MAX
   let cursor = 0
   let realEnd: number | null = null
   for (const act of acts) {
-    const gap = realEnd === null ? 0 : Math.max(0, act.start - realEnd)
+    const gap = realEnd === null
+      ? 0
+      : Math.max(0, act.start - realEnd)
     cursor += Math.min(gap, maxGap)
     if ('stroke' in act) {
       const to = cursor + strokeDuration(act.stroke)
@@ -237,7 +309,12 @@ export function strokesAt(timeline: Timeline, t: number): Stroke[] {
     }
     const elapsed = t - from
     const points = stroke.points.filter(point => point[3] <= elapsed)
-    visible.push({ ...stroke, points: points.length ? points : stroke.points.slice(0, 1) })
+    visible.push({
+      ...stroke,
+      points: points.length
+        ? points
+        : stroke.points.slice(0, 1),
+    })
   }
   return visible
 }
@@ -256,7 +333,9 @@ export function outlineToPath(outline: number[][]): string {
   const [first, ...rest] = outline as [number[], ...number[][]]
   let d = `M${round(first[0]!)},${round(first[1]!)}Q`
   for (let i = 0; i < rest.length; i++) {
-    const [x0, y0] = i === 0 ? first : rest[i - 1]!
+    const [x0, y0] = i === 0
+      ? first
+      : rest[i - 1]!
     const [x1, y1] = rest[i]!
     d += `${round(x0!)},${round(y0!)} ${round((x0! + x1!) / 2)},${round((y0! + y1!) / 2)} `
   }

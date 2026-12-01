@@ -19,7 +19,19 @@ const props = defineProps<Props>()
 const SIZE = 20
 /** Labels need this much room to never touch, whatever the zoom. */
 const LABEL_GAP_PX = 48
-const STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000]
+const STEPS = [
+  1,
+  2,
+  5,
+  10,
+  20,
+  25,
+  50,
+  100,
+  200,
+  500,
+  1000,
+]
 
 const labelStep = computed(() => STEPS.find(step => step * props.ppu >= LABEL_GAP_PX) ?? STEPS.at(-1)!)
 
@@ -55,7 +67,9 @@ const ticks = computed(() => {
     const px = toPx(value)
     const major = Math.abs(value % labelStep.value) < 1e-6
     const length = major ? 7 : 3
-    d += props.axis === 'x' ? `M${px} ${SIZE}v${-length}` : `M${SIZE} ${px}h${-length}`
+    d += props.axis === 'x'
+      ? `M${px} ${SIZE}v${-length}`
+      : `M${SIZE} ${px}h${-length}`
   }
   return d
 })
@@ -93,7 +107,9 @@ const labels = computed(() => {
   for (let value = Math.ceil(-props.origin / props.ppu / step) * step; value <= to; value += step) {
     const px = toPx(value)
     const width = labelWidth(value)
-    const span: Span = props.axis === 'x' ? [px + 3, px + 3 + width] : [px - 3 - width, px - 3]
+    const span: Span = props.axis === 'x'
+      ? [px + 3, px + 3 + width]
+      : [px - 3 - width, px - 3]
     if (taken.some(other => overlaps(span, other)))
       continue
     items.push({ value, px, inside: value >= 0 && value <= props.extent })
@@ -110,7 +126,12 @@ const selectionBand = computed(() => {
   if (!props.selection)
     return null
   const [min, max] = props.selection
-  return { start: toPx(min), end: toPx(max), min: format(min), max: format(max) }
+  return {
+    start: toPx(min),
+    end: toPx(max),
+    min: format(min),
+    max: format(max),
+  }
 })
 
 function format(value: number) {

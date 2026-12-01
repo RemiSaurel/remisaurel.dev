@@ -39,11 +39,15 @@ const lineOpacities = computed(() => {
     hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   const strong = hash % 3
   return Array.from({ length: 4 }, (_, i) =>
-    i === strong ? 1 : LINE_OPACITIES[(hash >>> (i * 2 + 2)) % LINE_OPACITIES.length])
+    i === strong
+      ? 1
+      : LINE_OPACITIES[(hash >>> (i * 2 + 2)) % LINE_OPACITIES.length])
 })
 
 const displayTitle = computed(() =>
-  props.disabled ? `${props.title} 🔜` : props.title,
+  props.disabled
+    ? `${props.title} 🔜`
+    : props.title,
 )
 </script>
 

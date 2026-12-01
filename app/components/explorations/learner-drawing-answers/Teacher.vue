@@ -63,7 +63,11 @@ const spotlight = computed(() => {
   return parts.value.find(part => part.id === id)?.named.map(label => label.id) ?? []
 })
 
-const pick = (id: string) => picked.value = picked.value === id ? null : id
+function pick(id: string) {
+  return picked.value = picked.value === id
+    ? null
+    : id
+}
 
 const { pause, resume } = useRafFn(({ delta }) => {
   const next = clock.value.clockAt(time.value) + delta
@@ -111,7 +115,11 @@ const LEGEND: { kind: Kind, label: string }[] = [
   { kind: 'check', label: 'Check' },
 ]
 
-const at = (t: number) => duration.value ? t / duration.value * 100 : 0
+function at(t: number) {
+  return duration.value
+    ? t / duration.value * 100
+    : 0
+}
 
 const ticks = computed(() => events.value.map((event, index) => ({
   key: index,
@@ -133,7 +141,9 @@ function seekFromPointer(e: PointerEvent) {
   const rect = track.value!.getBoundingClientRect()
   const x = Math.min(rect.width, Math.max(0, e.clientX - rect.left))
   const near = events.value.find(event => Math.abs(at(event.t) / 100 * rect.width - x) <= SNAP)
-  seek(near ? near.t : x / rect.width * duration.value)
+  seek(near
+    ? near.t
+    : x / rect.width * duration.value)
 }
 
 function onScrubDown(e: PointerEvent) {
@@ -151,16 +161,23 @@ const onScrubUp = () => scrubbing = false
 function onScrubKey(e: KeyboardEvent) {
   const { index } = frame.value
   const list = events.value
-  if (e.key === 'ArrowRight')
+  if (e.key === 'ArrowRight') {
     seek(list[index + 1]?.t ?? duration.value)
-  else if (e.key === 'ArrowLeft')
-    seek(list[index] && time.value > list[index].t ? list[index].t : (list[index - 1]?.t ?? 0))
-  else if (e.key === 'Home')
+  }
+  else if (e.key === 'ArrowLeft') {
+    seek(list[index] && time.value > list[index].t
+      ? list[index].t
+      : (list[index - 1]?.t ?? 0))
+  }
+  else if (e.key === 'Home') {
     seek(0)
-  else if (e.key === 'End')
+  }
+  else if (e.key === 'End') {
     seek(duration.value)
-  else
+  }
+  else {
     return
+  }
   e.preventDefault()
 }
 
@@ -196,15 +213,36 @@ const lineOf = (step: Step) => logLine(events.value, step, summary.value, CELL_P
 const rows = computed(() => steps.value.flatMap((step): Row[] => {
   const group = step.last > step.first
   const open = group && unfolded.has(step.first)
-  const head: Row = { key: `${step.first}`, step, line: lineOf(step), child: false, group, open }
+  const head: Row = {
+    key: `${step.first}`,
+    step,
+    line: lineOf(step),
+    child: false,
+    group,
+    open,
+  }
   if (!open)
     return [head]
-  return [head, ...within(events.value, step).map((act): Row => ({ key: `${step.first}.${act.first}`, step: act, line: lineOf(act), child: true, group: false, open: false }))]
+  return [
+    head,
+    ...within(events.value, step).map((act): Row => ({
+      key: `${step.first}.${act.first}`,
+      step: act,
+      line: lineOf(act),
+      child: true,
+      group: false,
+      open: false,
+    })),
+  ]
 }))
 
 function stateOf(step: { first: number, last: number }) {
   const { index } = frame.value
-  return index > step.last ? 'past' : index >= step.first ? 'current' : 'future'
+  return index > step.last
+    ? 'past'
+    : index >= step.first
+      ? 'current'
+      : 'future'
 }
 
 const log = ref<HTMLElement>()
@@ -214,7 +252,9 @@ watch(() => frame.value.index, async () => {
   await nextTick()
   const box = log.value
   // The deepest one, so an unfolded line keeps the act of this moment in view
-  const item = [...box?.querySelectorAll<HTMLElement>('[data-current="true"]') ?? []].at(-1)
+  const item = [
+    ...box?.querySelectorAll<HTMLElement>('[data-current="true"]') ?? [],
+  ].at(-1)
   if (!box || !item)
     return
   if (item.offsetTop < box.scrollTop || item.offsetTop + item.offsetHeight > box.scrollTop + box.clientHeight)
@@ -225,7 +265,11 @@ watch(() => frame.value.index, async () => {
 
 const after = computed(() => describeTally(summary.value.after))
 
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+function plural(n: number, one: string) {
+  return `${n} ${one}${n === 1
+    ? ''
+    : 's'}`
+}
 </script>
 
 <template>

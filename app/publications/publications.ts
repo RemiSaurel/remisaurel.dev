@@ -18,14 +18,26 @@ export interface PublicationArt {
   dark: string
 }
 
-const defaultAuthors = ['Rémi Saurel', 'Franck Silvestre', 'Jean-Baptiste Raclet', 'Emmanuel Lescure']
+const defaultAuthors = [
+  'Rémi Saurel',
+  'Franck Silvestre',
+  'Jean-Baptiste Raclet',
+  'Emmanuel Lescure',
+]
 
 export const publications: Publication[] = [
   {
     id: 'ectel-2026',
     date: new Date('2026-09-16'),
     title: 'Spaced Testing in French Secondary Education: A Quantitative Analysis of Students’ Revision Practices Using an Interactive System',
-    authors: ['Denis Ollivier', 'Rémi Saurel', 'Jean-Baptiste Raclet', 'Emmanuel Lescure', 'Julien Broisin', 'Franck Silvestre'],
+    authors: [
+      'Denis Ollivier',
+      'Rémi Saurel',
+      'Jean-Baptiste Raclet',
+      'Emmanuel Lescure',
+      'Julien Broisin',
+      'Franck Silvestre',
+    ],
     subtitle: 'A quantitative analysis during the experimentation of Denis\' PhD.',
     venue: 'ECTEL 2026',
     url: 'https://link.springer.com/chapter/10.1007/978-3-032-37979-5_32',
@@ -36,7 +48,13 @@ export const publications: Publication[] = [
     id: 'rjceiah-2026',
     date: new Date('2026-06-01'),
     title: 'Une double approche pour la co-conception de tableaux de bord d\'apprentissage : validation avec des prototypes, exploration avec un chatbot',
-    authors: ['Rémi Saurel', 'Esther Félix', 'Franck Silvestre', 'Jean-Baptiste Raclet', 'Emmanuel Lescure'],
+    authors: [
+      'Rémi Saurel',
+      'Esther Félix',
+      'Franck Silvestre',
+      'Jean-Baptiste Raclet',
+      'Emmanuel Lescure',
+    ],
     award: '🏆 Best Paper Nominee',
     subtitle: 'An approach combining prototype validation and chatbot exploration to co-design Learning Analytics Dashboards with teachers.',
     venue: 'RJC EIAH 2026',

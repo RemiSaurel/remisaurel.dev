@@ -8,7 +8,9 @@ const props = defineProps<Props>()
 const model = defineModel<string>({ required: true })
 
 // Up to four options fit on one row; longer lists wrap into rows of three
-const columns = computed(() => props.options.length <= 4 ? props.options.length : 3)
+const columns = computed(() => props.options.length <= 4
+  ? props.options.length
+  : 3)
 </script>
 
 <template>

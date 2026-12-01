@@ -50,7 +50,9 @@ function previewGrid(id: PieceId | null) {
 
   const occupied = new Set(cells.map(([r, c]) => `${r + rowOffset}-${c + colOffset}`))
   return Array.from({ length: 4 }, (_, r) =>
-    Array.from({ length: 4 }, (_, c) => (occupied.has(`${r}-${c}`) ? id : null)))
+    Array.from({ length: 4 }, (_, c) => (occupied.has(`${r}-${c}`)
+      ? id
+      : null)))
 }
 
 const heldPreview = computed(() => previewGrid(held.value))
@@ -156,7 +158,13 @@ const MOVE_KEYS: Record<string, string> = {
   ArrowRight: 'right',
   ArrowDown: 'down',
 }
-const SUPPRESS_SCROLL_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '])
+const SUPPRESS_SCROLL_KEYS = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowDown',
+  'ArrowUp',
+  ' ',
+])
 
 function onKeyDown(event: KeyboardEvent) {
   if (!isOpen.value)

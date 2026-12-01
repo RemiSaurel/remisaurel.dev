@@ -17,7 +17,17 @@ export interface LabelCheck {
   unmatched: number[]
 }
 
-const ARTICLES = new Set(['the', 'a', 'an', 'le', 'la', 'les', 'l', 'un', 'une'])
+const ARTICLES = new Set([
+  'the',
+  'a',
+  'an',
+  'le',
+  'la',
+  'les',
+  'l',
+  'un',
+  'une',
+])
 
 /** Lower case, no accents or punctuation, one space between words, no article in front */
 export function normalizeLabel(text: string): string {
@@ -39,15 +49,24 @@ export function editDistance(a: string, b: string): number {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i)
   for (let i = 1; i <= a.length; i++) {
     const next = [i]
-    for (let j = 1; j <= b.length; j++)
-      next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1]
+        ? 0
+        : 1))
+    }
     row = next
   }
   return row[b.length]!
 }
 
 /** A typo costs a letter or two on a long word, and a short word like "ER" must be exact */
-const tolerance = (word: string): number => word.length <= 4 ? 0 : word.length <= 8 ? 1 : 2
+function tolerance(word: string): number {
+  return word.length <= 4
+    ? 0
+    : word.length <= 8
+      ? 1
+      : 2
+}
 
 export function namesPart(text: string, part: ExpectedPart): boolean {
   const label = normalizeLabel(text)
@@ -69,5 +88,8 @@ export function checkLabels(texts: string[], parts: ExpectedPart[]): LabelCheck 
     else
       unmatched.push(index)
   })
-  return { covered: parts.filter(part => covered.has(part.id)).map(part => part.id), unmatched }
+  return {
+    covered: parts.filter(part => covered.has(part.id)).map(part => part.id),
+    unmatched,
+  }
 }

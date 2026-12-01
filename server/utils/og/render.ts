@@ -51,7 +51,13 @@ function plain(text: string) {
 }
 
 function escapeXml(value: string) {
-  return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[char]!)
+  return value.replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    '\'': '&#39;',
+  })[char]!)
 }
 
 interface TextStyle {
@@ -83,7 +89,9 @@ function wrap(text: string, style: TextStyle, maxWidth: number) {
   const lines: string[] = []
   let line = ''
   for (const word of text.split(/\s+/).filter(Boolean)) {
-    const candidate = line ? `${line} ${word}` : word
+    const candidate = line
+      ? `${line} ${word}`
+      : word
     if (!line || measure(candidate, style) <= maxWidth) {
       line = candidate
       continue
@@ -124,7 +132,10 @@ function fitTitle(title: string) {
       return { style, lines }
   }
   const style: TextStyle = { size: 46, weight: 600, tracking: -0.018 }
-  return { style, lines: clamp(wrap(title, style, TEXT_WIDTH), 4, style, TEXT_WIDTH) }
+  return {
+    style,
+    lines: clamp(wrap(title, style, TEXT_WIDTH), 4, style, TEXT_WIDTH),
+  }
 }
 
 function grid() {
@@ -140,7 +151,12 @@ function grid() {
 }
 
 function formatDate(date: Date) {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 export function ogImageSvg({ title: rawTitle, description: rawDescription, label, date, composition }: OgImageOptions) {
@@ -150,7 +166,11 @@ export function ogImageSvg({ title: rawTitle, description: rawDescription, label
   const titleLeading = Math.round(titleStyle.size * 1.08)
 
   const descriptionStyle: TextStyle = { size: 28, weight: 400 }
-  const descriptionLines = description ? clamp(wrap(description, descriptionStyle, DESCRIPTION_WIDTH), titleLines.length >= 3 ? 2 : 3, descriptionStyle, DESCRIPTION_WIDTH) : []
+  const descriptionLines = description
+    ? clamp(wrap(description, descriptionStyle, DESCRIPTION_WIDTH), titleLines.length >= 3
+        ? 2
+        : 3, descriptionStyle, DESCRIPTION_WIDTH)
+    : []
   const descriptionLeading = 40
   const descriptionGap = descriptionLines.length ? 28 : 0
 
@@ -163,9 +183,13 @@ export function ogImageSvg({ title: rawTitle, description: rawDescription, label
   const nameStyle: TextStyle = { size: 26, weight: 600, tracking: -0.01 }
   const labelStyle: TextStyle = { size: 18, weight: 500 }
   const nameWidth = measure('Rémi Saurel', nameStyle)
-  const labelWidth = label ? measure(label, labelStyle) : 0
+  const labelWidth = label
+    ? measure(label, labelStyle)
+    : 0
   const chipX = PADDING + nameWidth + 20
-  const footer = date ? `remisaurel.dev  ·  ${formatDate(date)}` : 'remisaurel.dev'
+  const footer = date
+    ? `remisaurel.dev  ·  ${formatDate(date)}`
+    : 'remisaurel.dev'
 
   const art = renderArtLayers(composition, { theme: 'light', stroke: ART_STROKE_PX / ART_SCALE })
   const artX = ART_CENTER.x - ART_WIDTH * ART_SCALE / 2
@@ -195,5 +219,8 @@ export function ogImageSvg({ title: rawTitle, description: rawDescription, label
 }
 
 export function renderOgImage(options: OgImageOptions) {
-  return new Resvg(ogImageSvg(options), { font: fontOptions, fitTo: { mode: 'width', value: WIDTH } }).render().asPng()
+  return new Resvg(ogImageSvg(options), {
+    font: fontOptions,
+    fitTo: { mode: 'width', value: WIDTH },
+  }).render().asPng()
 }

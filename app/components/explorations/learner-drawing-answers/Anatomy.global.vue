@@ -31,19 +31,31 @@ const SESSIONS: Record<CaseId, ReturnType<typeof buildSession>> = {
   fixes: buildSession([
     ...START,
     { at: 55, label: 'mitochondria' },
-    { at: 63, rename: ['cyto', 'cytoplasm'] },
+    {
+      at: 63,
+      rename: ['cyto', 'cytoplasm'],
+    },
     { at: 70, label: 'golgi' },
     { at: 75, check: true },
   ], CELL_PARTS),
   renames: buildSession([
     ...START,
-    { at: 50, rename: ['cyto', 'cytoplasm'] },
-    { at: 56, rename: ['membrane', 'cell membrane'] },
+    {
+      at: 50,
+      rename: ['cyto', 'cytoplasm'],
+    },
+    {
+      at: 56,
+      rename: ['membrane', 'cell membrane'],
+    },
     { at: 60, check: true },
   ], CELL_PARTS),
   rename: buildSession([
     ...START,
-    { at: 50, rename: ['cyto', 'cytoplasm'] },
+    {
+      at: 50,
+      rename: ['cyto', 'cytoplasm'],
+    },
   ], CELL_PARTS),
 }
 
@@ -63,9 +75,31 @@ const NOTES: Record<string, { title: string, icon: string, text: string }> = {
 // The flag comes last, not where it sits in the line: going from Fixes to Renames, the notes already there
 // stay where they are and the new one is added after them
 const CELLS: Record<CaseId, string[]> = {
-  fixes: ['time', 'kind', 'what', 'figure', 'delta', 'since'],
-  renames: ['time', 'kind', 'what', 'figure', 'delta', 'since', 'flag'],
-  rename: ['time', 'kind', 'what', 'from', 'name', 'part'],
+  fixes: [
+    'time',
+    'kind',
+    'what',
+    'figure',
+    'delta',
+    'since',
+  ],
+  renames: [
+    'time',
+    'kind',
+    'what',
+    'figure',
+    'delta',
+    'since',
+    'flag',
+  ],
+  rename: [
+    'time',
+    'kind',
+    'what',
+    'from',
+    'name',
+    'part',
+  ],
 }
 
 const current = ref<CaseId>('fixes')
@@ -89,10 +123,16 @@ watch(current, () => {
 
 function onOver(e: PointerEvent) {
   const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell
-  hovered.value = cell && cells.value.includes(cell) ? cell : null
+  hovered.value = cell && cells.value.includes(cell)
+    ? cell
+    : null
 }
 
-const pin = (cell: string) => pinned.value = pinned.value === cell ? null : cell
+function pin(cell: string) {
+  return pinned.value = pinned.value === cell
+    ? null
+    : cell
+}
 
 const KIND_WORDS: Record<Kind, string> = {
   draw: 'grey: a stroke',
@@ -111,10 +151,18 @@ const margin = computed(() => {
     from: `it was "${detail.from}"`,
     name: `the learner wrote "${detail.name}"`,
     figure: `the learner saw ${detail.meta}`,
-    part: part ? `matched: ${part}` : 'no part matched',
-    delta: check?.delta == null ? '' : `${check.delta > 0 ? '+' : ''}${check.delta} since ${check.from}`,
+    part: part
+      ? `matched: ${part}`
+      : 'no part matched',
+    delta: check?.delta == null
+      ? ''
+      : `${check.delta > 0
+        ? '+'
+        : ''}${check.delta} since ${check.from}`,
     flag: 'no stroke, no label: only names',
-    since: check?.done.length ? check.done.map(item => `${item.count} ${item.noun}`).join('\n') : 'nothing since',
+    since: check?.done.length
+      ? check.done.map(item => `${item.count} ${item.noun}`).join('\n')
+      : 'nothing since',
   }
   return lit.value ? notes[lit.value] : null
 })

@@ -4,7 +4,9 @@ const { play } = useSound()
 
 // Flip what is on screen: `value` resolves 'system' to the mode actually shown.
 function applyPreference() {
-  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
+  colorMode.preference = colorMode.value === 'dark'
+    ? 'light'
+    : 'dark'
 }
 
 // CSS minifiers (Lightning CSS in prod builds) rewrite `500ms` as `.5s` to
@@ -12,12 +14,18 @@ function applyPreference() {
 function cssTimeToMs(value: string): number {
   const trimmed = value.trim()
   const amount = Number.parseFloat(trimmed)
-  return trimmed.endsWith('ms') ? amount : amount * 1000
+  return trimmed.endsWith('ms')
+    ? amount
+    : amount * 1000
 }
 
 function toggleColorMode(event: MouseEvent) {
   // Rising two-note blip towards light, falling towards dark.
-  play('toggle', { direction: colorMode.value === 'dark' ? 'forward' : 'back' })
+  play('toggle', {
+    direction: colorMode.value === 'dark'
+      ? 'forward'
+      : 'back',
+  })
 
   const supportsViewTransition = typeof document.startViewTransition === 'function'
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

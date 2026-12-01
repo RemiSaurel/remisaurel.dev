@@ -19,14 +19,19 @@ export interface ClickResult {
 export function useTetrisEasterEgg() {
   function registerClick(): ClickResult {
     const now = Date.now()
-    clickCount.value = now - lastClickAt > RESET_WINDOW_MS ? 1 : clickCount.value + 1
+    clickCount.value = now - lastClickAt > RESET_WINDOW_MS
+      ? 1
+      : clickCount.value + 1
     lastClickAt = now
 
     const triggered = clickCount.value >= REQUIRED_CLICKS
     if (triggered)
       clickCount.value = 0
 
-    return { progress: Math.min(clickCount.value / REQUIRED_CLICKS, 1), triggered }
+    return {
+      progress: Math.min(clickCount.value / REQUIRED_CLICKS, 1),
+      triggered,
+    }
   }
 
   function open() {

@@ -14,7 +14,10 @@ interface Props {
 const props = defineProps<Props>()
 
 const colors = computed(() => props.node.color
-  ? { bg: props.colors.bg, ink: artColorValue(props.node.color, props.theme) }
+  ? {
+      bg: props.colors.bg,
+      ink: artColorValue(props.node.color, props.theme),
+    }
   : props.colors)
 
 const stroke = computed(() => props.node.stroke ?? props.stroke)
@@ -25,8 +28,12 @@ const dash = computed(() => {
 })
 
 // Per node, so editing one layer never redraws the others
-const shapes = computed(() => isGroup(props.node) ? [] : drawLayer(props.node))
-const visibleChildren = computed(() => isGroup(props.node) ? props.node.children.filter(child => child.visible) : [])
+const shapes = computed(() => isGroup(props.node)
+  ? []
+  : drawLayer(props.node))
+const visibleChildren = computed(() => isGroup(props.node)
+  ? props.node.children.filter(child => child.visible)
+  : [])
 </script>
 
 <template>

@@ -20,7 +20,10 @@ const approach = [
 
 // Entrance runs as the CSS `.enter` reveal, so it starts before hydration.
 function reveal(delay: number) {
-  return { class: 'enter', style: { '--enter-delay': `${delay}s` } }
+  return {
+    class: 'enter',
+    style: { '--enter-delay': `${delay}s` },
+  }
 }
 
 function itemReveal(index: number) {

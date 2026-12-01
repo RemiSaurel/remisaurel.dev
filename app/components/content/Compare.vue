@@ -39,7 +39,9 @@ const scroller = ref<HTMLElement>()
 const current = ref(0)
 
 function takes() {
-  return [...(scroller.value?.querySelectorAll<HTMLElement>(':scope > [data-compare-item]') ?? [])]
+  return [
+    ...(scroller.value?.querySelectorAll<HTMLElement>(':scope > [data-compare-item]') ?? []),
+  ]
 }
 
 function startPadding(el: HTMLElement) {
@@ -61,7 +63,10 @@ function go(index: number) {
   const take = takes()[index]
   if (!el || !take)
     return
-  el.scrollTo({ left: take.offsetLeft - startPadding(el), behavior: prefersReducedMotion.value ? 'auto' : 'smooth' })
+  el.scrollTo({
+    left: take.offsetLeft - startPadding(el),
+    behavior: prefersReducedMotion.value ? 'auto' : 'smooth',
+  })
   play('select', { emphasis: 'subtle' })
 }
 </script>

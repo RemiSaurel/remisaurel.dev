@@ -17,7 +17,10 @@ const draggingId = ref<string | null>(null)
 
 /** Entrance cascade reads from the centre outwards: hub, themes, topics, then papers. */
 // Static: the list view's nodes per cluster, computed once instead of on every drag render
-const listNodes = Object.fromEntries(clusters.map(cluster => [cluster.id, researchNodes.filter(n => n.clusters[0] === cluster.id && n.kind !== 'theme')]))
+const listNodes = Object.fromEntries(clusters.map(cluster => [
+  cluster.id,
+  researchNodes.filter(n => n.clusters[0] === cluster.id && n.kind !== 'theme'),
+]))
 
 const KIND_RANK: Record<ResearchNode['kind'], number> = { hub: 0, theme: 1, topic: 2, paper: 3 }
 const entranceOrder = Object.fromEntries(
@@ -27,7 +30,10 @@ const entranceOrder = Object.fromEntries(
 )
 
 const positions = reactive<Record<string, { x: number, y: number }>>(
-  Object.fromEntries(researchNodes.map(node => [node.id, { x: node.x, y: node.y }])),
+  Object.fromEntries(researchNodes.map(node => [
+    node.id,
+    { x: node.x, y: node.y },
+  ])),
 )
 
 /** ResearchNodeComponent is a child component, so the template ref is its instance, not the DOM node: unwrap via $el. */
@@ -46,7 +52,9 @@ const userMoved = ref(false)
 
 function scale() {
   const width = container.value?.clientWidth
-  return width ? VIEW_W / width : 1
+  return width
+    ? VIEW_W / width
+    : 1
 }
 
 function measure() {
@@ -109,8 +117,12 @@ function resolveOverlaps() {
         // Push along the shorter escape route, so boxes slide apart rather than fly across the graph.
         const alongX = gapX < gapY
         const overlap = alongX ? gapX : gapY
-        const ux = alongX ? Math.sign(dx) || 1 : 0
-        const uy = alongX ? 0 : Math.sign(dy) || 1
+        const ux = alongX
+          ? Math.sign(dx) || 1
+          : 0
+        const uy = alongX
+          ? 0
+          : Math.sign(dy) || 1
         const aFixed = fixed.has(a.id)
         const bFixed = fixed.has(b.id)
 
@@ -158,7 +170,11 @@ for (const node of researchNodes) {
 
   useDraggable(() => nodeEls[node.id], {
     onStart: (_pos, event) => {
-      start = { clientX: event.clientX, clientY: event.clientY, pos: { ...positions[node.id]! } }
+      start = {
+        clientX: event.clientX,
+        clientY: event.clientY,
+        pos: { ...positions[node.id]! },
+      }
       moved = false
       activeId.value = node.id
     },
@@ -238,9 +254,22 @@ const rawRegions = computed(() => {
         .flatMap((node) => {
           const box = boxes.value[node.id]
           const pos = positions[node.id]
-          return box && pos ? [{ x: pos.x, y: pos.y, hw: box.hw, hh: box.hh }] : []
+          return box && pos
+            ? [
+                {
+                  x: pos.x,
+                  y: pos.y,
+                  hw: box.hw,
+                  hh: box.hh,
+                },
+              ]
+            : []
         })
-      return { id: cluster.id, cell: cluster.cell, rect: regionRect(clusterBoxes) }
+      return {
+        id: cluster.id,
+        cell: cluster.cell,
+        rect: regionRect(clusterBoxes),
+      }
     })
     .filter((region): region is typeof region & { rect: NonNullable<typeof region.rect> } => !!region.rect)
 })
@@ -255,7 +284,10 @@ const regions = computed(() => {
   const raw = rawRegions.value
   const span = (pick: (r: typeof raw[number]) => boolean, from: (r: typeof raw[number]) => number, to: (r: typeof raw[number]) => number) => {
     const group = raw.filter(pick)
-    return { start: Math.min(...group.map(from)), end: Math.max(...group.map(to)) }
+    return {
+      start: Math.min(...group.map(from)),
+      end: Math.max(...group.map(to)),
+    }
   }
   const cols = [0, 1].map(col => span(r => r.cell.col === col, r => r.rect.x, r => r.rect.x + r.rect.width))
   const rows = [0, 1].map(row => span(r => r.cell.row === row, r => r.rect.y, r => r.rect.y + r.rect.height))
@@ -263,7 +295,15 @@ const regions = computed(() => {
   return raw.map(({ id, cell }) => {
     const col = cols[cell.col]!
     const row = rows[cell.row]!
-    return { id, rect: { x: col.start, y: row.start, width: col.end - col.start, height: row.end - row.start } }
+    return {
+      id,
+      rect: {
+        x: col.start,
+        y: row.start,
+        width: col.end - col.start,
+        height: row.end - row.start,
+      },
+    }
   })
 })
 
@@ -299,7 +339,9 @@ const neighbours = (() => {
   return map
 })()
 
-const activeNode = computed(() => (activeId.value ? nodeById.get(activeId.value) ?? null : null))
+const activeNode = computed(() => (activeId.value
+  ? nodeById.get(activeId.value) ?? null
+  : null))
 
 const focused = computed<Set<string> | null>(() => {
   const node = activeNode.value
@@ -311,7 +353,10 @@ const focused = computed<Set<string> | null>(() => {
     return new Set(researchNodes.filter(n => n.clusters.includes(cluster!)).map(n => n.id))
   }
 
-  return new Set([node.id, ...(neighbours.get(node.id) ?? [])])
+  return new Set([
+    node.id,
+    ...(neighbours.get(node.id) ?? []),
+  ])
 })
 
 const focusedClusters = computed<Set<ClusterId> | null>(() => {
@@ -333,27 +378,39 @@ const edges = computed(() => {
     const highlight = !!focused.value && focused.value.has(link.from) && focused.value.has(link.to)
     const shared = a.clusters.find(c => b.clusters.includes(c))
 
-    return [{
-      id: `${link.from}--${link.to}`,
-      d: edgePath(pa, pb),
-      highlight,
-      dimmed: !!focused.value && !highlight,
-      cluster: highlight ? shared ?? activeNode.value?.clusters[0] ?? null : null,
-    }]
+    return [
+      {
+        id: `${link.from}--${link.to}`,
+        d: edgePath(pa, pb),
+        highlight,
+        dimmed: !!focused.value && !highlight,
+        cluster: highlight
+          ? shared ?? activeNode.value?.clusters[0] ?? null
+          : null,
+      },
+    ]
   })
 })
 
 function nodeOpacity(node: ResearchNode) {
   if (!focused.value)
     return 1
-  return focused.value.has(node.id) ? 1 : 0.22
+  return focused.value.has(node.id)
+    ? 1
+    : 0.22
 }
 
 // The section around the graph already slides in; the frame only fades so nodes cascade into a still canvas.
 const enter = computed(() =>
   prefersReducedMotion.value
-    ? { initial: { opacity: 1 }, transition: { duration: 0 } }
-    : { initial: { opacity: 0 }, transition: { duration: 0.4, ease: EASE_OUT } },
+    ? {
+        initial: { opacity: 1 },
+        transition: { duration: 0 },
+      }
+    : {
+        initial: { opacity: 0 },
+        transition: { duration: 0.4, ease: EASE_OUT },
+      },
 )
 </script>
 

@@ -12,7 +12,10 @@ const references = inject(REFERENCES_KEY, computed(() => []))
 
 const cited = computed(() => props.id.split(',').map((id) => {
   const trimmed = id.trim()
-  return { id: trimmed, ref: references.value.find(r => r.id === trimmed) }
+  return {
+    id: trimmed,
+    ref: references.value.find(r => r.id === trimmed),
+  }
 }))
 </script>
 

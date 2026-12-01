@@ -60,7 +60,9 @@ export function useTetrisGame() {
   const displayGrid = computed<(DisplayCell | null)[][]>(() => {
     const rows = board.value
       .slice(BUFFER_ROWS)
-      .map(row => row.map(id => (id ? { id, ghost: false } : null)))
+      .map(row => row.map(id => (id
+        ? { id, ghost: false }
+        : null)))
 
     const paint = (piece: PieceState | null, isGhost: boolean) => {
       if (!piece)
@@ -167,7 +169,11 @@ export function useTetrisGame() {
     score.value += lineScore(rows.length, level.value)
     lines.value += rows.length
     // Four rows at once is a Tetris, so it gets the strong chord.
-    sfx('success', { emphasis: rows.length >= 4 ? 'strong' : 'normal' })
+    sfx('success', {
+      emphasis: rows.length >= 4
+        ? 'strong'
+        : 'normal',
+    })
     if (level.value > previousLevel)
       setTimeout(sfx, 260, 'ready')
 
@@ -219,7 +225,12 @@ export function useTetrisGame() {
     const rotated = tryRotate(board.value, current.value, dir)
     if (rotated) {
       current.value = rotated
-      sfx('select', { emphasis: 'subtle', direction: dir === 1 ? 'forward' : 'back' })
+      sfx('select', {
+        emphasis: 'subtle',
+        direction: dir === 1
+          ? 'forward'
+          : 'back',
+      })
     }
   }
 
@@ -283,7 +294,9 @@ export function useTetrisGame() {
   }
 
   function togglePause() {
-    status.value === 'paused' ? resume() : pause()
+    status.value === 'paused'
+      ? resume()
+      : pause()
   }
 
   /** Unconditionally halts the gravity loop, regardless of status — for when the game is closed/hidden. */

@@ -4,7 +4,15 @@
 withDefaults(defineProps<{ tag?: string }>(), { tag: 'div' })
 
 const root = ref<HTMLElement>()
-const box = reactive({ x: 0, y: 0, w: 0, h: 0, radius: '12px', visible: false, animate: false })
+const box = reactive({
+  x: 0,
+  y: 0,
+  w: 0,
+  h: 0,
+  radius: '12px',
+  visible: false,
+  animate: false,
+})
 
 function onOver(event: PointerEvent) {
   if (event.pointerType !== 'mouse' || !root.value)

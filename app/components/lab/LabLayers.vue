@@ -24,7 +24,14 @@ const rows = computed(() => {
       const node = nodes[index]!
       const group = isGroup(node)
       const collapsed = group && collapsedIds.value.includes(node.id)
-      list.push({ node, depth, parentId, index, group, collapsed })
+      list.push({
+        node,
+        depth,
+        parentId,
+        index,
+        group,
+        collapsed,
+      })
       if (group && !collapsed)
         walk(node.children, depth + 1, node.id)
     }
@@ -34,16 +41,24 @@ const rows = computed(() => {
 })
 
 function iconFor(node: ArtNode) {
-  return isGroup(node) ? 'lucide:square-dashed' : LAYER_TYPES[node.type].icon
+  return isGroup(node)
+    ? 'lucide:square-dashed'
+    : LAYER_TYPES[node.type].icon
 }
 
 /** Own colors only: the icon tells which node to select to change it. */
 function tintFor(node: ArtNode) {
-  return node.color && node.color !== 'ink' ? { color: artColorValue(node.color, 'auto') } : undefined
+  return node.color && node.color !== 'ink'
+    ? {
+        color: artColorValue(node.color, 'auto'),
+      }
+    : undefined
 }
 
 function onRowClick(event: MouseEvent, id: string) {
-  select(id, event.shiftKey || event.metaKey || event.ctrlKey ? 'toggle' : 'replace')
+  select(id, event.shiftKey || event.metaKey || event.ctrlKey
+    ? 'toggle'
+    : 'replace')
 }
 
 // Rename
@@ -60,8 +75,11 @@ async function startRename(id: string, name: string) {
 }
 
 function finishRename(apply: boolean) {
-  if (renamingId.value && apply && renameDraft.value.trim())
-    updateNode(renamingId.value, { name: renameDraft.value.trim() })
+  if (renamingId.value && apply && renameDraft.value.trim()) {
+    updateNode(renamingId.value, {
+      name: renameDraft.value.trim(),
+    })
+  }
   renamingId.value = null
 }
 
@@ -85,7 +103,9 @@ function onDragOver(event: DragEvent, row: Row) {
   event.preventDefault()
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   const ratio = (event.clientY - rect.top) / rect.height
-  let zone: Drop['zone'] = ratio < 0.5 ? 'above' : 'below'
+  let zone: Drop['zone'] = ratio < 0.5
+    ? 'above'
+    : 'below'
   if (row.group) {
     // Groups take the middle as "inside"; an open group's lower edge is its first child's slot
     if (ratio >= 0.25 && (ratio <= 0.75 || !row.collapsed))
@@ -97,11 +117,15 @@ function onDragOver(event: DragEvent, row: Row) {
 function onDrop() {
   const target = drop.value && rows.value.find(row => row.node.id === drop.value!.rowId)
   if (draggingId.value && target && drop.value) {
-    if (drop.value.zone === 'inside' && isGroup(target.node))
+    if (drop.value.zone === 'inside' && isGroup(target.node)) {
       moveNode(draggingId.value, target.node.id, target.node.children.length)
-    else
+    }
+    else {
       // Above in the list is later in drawing order
-      moveNode(draggingId.value, target.parentId, target.index + (drop.value.zone === 'above' ? 1 : 0))
+      moveNode(draggingId.value, target.parentId, target.index + (drop.value.zone === 'above'
+        ? 1
+        : 0))
+    }
   }
   onDragEnd()
 }

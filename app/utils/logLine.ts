@@ -81,11 +81,17 @@ export function logLine(events: DrawingEvent[], step: Step, summary: TraceSummar
     detail,
     kind: kindOf(events[step.first]!.type),
     from: step.from,
-    part: detail.naming ? (detail.name ? parts.find(part => namesPart(detail.name!, part))?.name ?? null : null) : undefined,
+    part: detail.naming
+      ? (detail.name
+          ? parts.find(part => namesPart(detail.name!, part))?.name ?? null
+          : null)
+      : undefined,
     check: check && {
       delta: check.delta,
       onlyRenames: check.onlyRenames,
-      from: rank === 0 ? 'the start' : `check ${rank}`,
+      from: rank === 0
+        ? 'the start'
+        : `check ${rank}`,
       done: tallyEntries(check.since).map(({ key, count, noun }) => ({ count, noun, kind: TALLY_KINDS[key] })),
     },
   }

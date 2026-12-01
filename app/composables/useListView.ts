@@ -4,7 +4,11 @@ export type ListView = 'list' | 'card'
  * Shared morph for list <-> card switches. A tween rather than a spring: a spring's
  * settling tail leaves text drifting by sub-pixels, which reads as blur at the end.
  */
-export const VIEW_MORPH_TRANSITION = { type: 'tween', duration: 0.45, ease: [0.32, 0.72, 0, 1] } as const
+export const VIEW_MORPH_TRANSITION = {
+  type: 'tween',
+  duration: 0.45,
+  ease: [0.32, 0.72, 0, 1],
+} as const
 
 const STORAGE_PREFIX = 'list-view:'
 

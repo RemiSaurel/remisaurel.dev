@@ -25,11 +25,21 @@ export function frameAt(events: DrawingEvent[], t: number): Frame {
 
   // A stroke is logged when it ends, so one that is still being drawn is the last stroke of the next act
   const next = events[index + 1]
-  const drawing = next?.type === 'stroke' ? next.strokes?.at(-1) : undefined
+  const drawing = next?.type === 'stroke'
+    ? next.strokes?.at(-1)
+    : undefined
   if (drawing && drawing.start <= t) {
     const elapsed = t - drawing.start
     const points = drawing.points.filter(point => point[3] <= elapsed)
-    strokes = [...strokes, { ...drawing, points: points.length ? points : drawing.points.slice(0, 1) }]
+    strokes = [
+      ...strokes,
+      {
+        ...drawing,
+        points: points.length
+          ? points
+          : drawing.points.slice(0, 1),
+      },
+    ]
   }
 
   return { strokes, labels, index }
@@ -38,8 +48,15 @@ export function frameAt(events: DrawingEvent[], t: number): Frame {
 /** The stretches of time when the learner was at work: a stroke from its start to its end, any other act at a point */
 export function activeSpans(events: DrawingEvent[]): [number, number][] {
   return events.map((event) => {
-    const stroke = event.type === 'stroke' ? event.strokes?.at(-1) : undefined
-    return [stroke ? Math.min(stroke.start, event.t) : event.t, event.t]
+    const stroke = event.type === 'stroke'
+      ? event.strokes?.at(-1)
+      : undefined
+    return [
+      stroke
+        ? Math.min(stroke.start, event.t)
+        : event.t,
+      event.t,
+    ]
   })
 }
 
@@ -58,7 +75,9 @@ export interface SessionClock {
  */
 export function squeeze(spans: [number, number][], maxGap = MAX_GAP): SessionClock {
   // The points where real time and clock time are known, between which both run in a straight line
-  const knots: { t: number, c: number }[] = [{ t: 0, c: 0 }]
+  const knots: { t: number, c: number }[] = [
+    { t: 0, c: 0 },
+  ]
   for (const [from, to] of [...spans].sort((a, b) => a[0] - b[0])) {
     const last = knots.at(-1)!
     if (to <= last.t)
@@ -79,7 +98,9 @@ export function squeeze(spans: [number, number][], maxGap = MAX_GAP): SessionClo
     const i = knots.findIndex(knot => knot[key] >= value)
     const a = knots[i - 1]!
     const b = knots[i]!
-    return b[key] === a[key] ? b[other] : a[other] + (value - a[key]) / (b[key] - a[key]) * (b[other] - a[other])
+    return b[key] === a[key]
+      ? b[other]
+      : a[other] + (value - a[key]) / (b[key] - a[key]) * (b[other] - a[other])
   }
 
   return {
@@ -119,29 +140,41 @@ export function describeEvent(events: DrawingEvent[], index: number): string {
   switch (event.type) {
     case 'stroke': {
       const stroke = event.strokes?.at(-1)
-      return stroke ? `Stroke of ${(strokeDuration(stroke) / 1000).toFixed(1)} s` : 'Stroke'
+      return stroke
+        ? `Stroke of ${(strokeDuration(stroke) / 1000).toFixed(1)} s`
+        : 'Stroke'
     }
     case 'label':
-      return added ? `${added.w ? 'Zone' : 'Label'} added: ${quoted(added.text)}` : 'Label added'
+      return added
+        ? `${added.w ? 'Zone' : 'Label'} added: ${quoted(added.text)}`
+        : 'Label added'
     case 'relabel':
       if (!changed || !old)
         return 'Label edited'
       if (event.detail === 'renamed')
         return `Label renamed: ${quoted(old.text)} to ${quoted(changed.text)}`
-      return `Label ${quoted(changed.text)} ${event.detail === 'recolored' ? 'recolored' : 'moved'}`
+      return `Label ${quoted(changed.text)} ${event.detail === 'recolored'
+        ? 'recolored'
+        : 'moved'}`
     case 'unlabel':
-      return removed ? `Label removed: ${quoted(removed.text)}` : 'Label removed'
+      return removed
+        ? `Label removed: ${quoted(removed.text)}`
+        : 'Label removed'
     case 'undo':
       return 'Undo'
     case 'redo':
       return 'Redo'
     case 'clear': {
       const count = (before?.strokes?.length ?? 0) + was.length
-      return `Sheet cleared: ${count} ${count === 1 ? 'item' : 'items'}`
+      return `Sheet cleared: ${count} ${count === 1
+        ? 'item'
+        : 'items'}`
     }
     case 'help': {
       const count = parseCounter(event.detail)
-      return count ? `Asked for the count: ${count.named} of ${count.of}` : 'Asked for help'
+      return count
+        ? `Asked for the count: ${count.named} of ${count.of}`
+        : 'Asked for help'
     }
   }
 }
@@ -172,7 +205,9 @@ function runKey(events: DrawingEvent[], index: number): string | null {
     case 'relabel': {
       // A rename is a decision, not a movement. A label moved or recolored again and again is one gesture
       const id = labelChange(events, index).changed?.id
-      return event.detail === 'renamed' || id === undefined ? null : `${event.detail}:${id}`
+      return event.detail === 'renamed' || id === undefined
+        ? null
+        : `${event.detail}:${id}`
     }
     default:
       return null
@@ -198,7 +233,12 @@ export function condense(events: DrawingEvent[], gap = GROUP_GAP): Step[] {
       return
     }
     key = next
-    steps.push({ first: index, last: index, from: spans[index]![0], t: event.t })
+    steps.push({
+      first: index,
+      last: index,
+      from: spans[index]![0],
+      t: event.t,
+    })
   })
 
   return steps
@@ -208,7 +248,12 @@ export function condense(events: DrawingEvent[], gap = GROUP_GAP): Step[] {
 export function within(events: DrawingEvent[], step: Step): Step[] {
   const spans = activeSpans(events)
   return events
-    .map((event, index) => ({ first: index, last: index, from: spans[index]![0], t: event.t }))
+    .map((event, index) => ({
+      first: index,
+      last: index,
+      from: spans[index]![0],
+      t: event.t,
+    }))
     .slice(step.first, step.last + 1)
 }
 
@@ -238,29 +283,71 @@ export function detailOf(events: DrawingEvent[], step: Step): StepDetail {
     case 'stroke': {
       const stroke = event.strokes?.at(-1)
       return count > 1
-        ? { what: `${count} strokes`, meta: seconds(step.t - step.from) }
-        : { what: 'Stroke', meta: stroke ? seconds(strokeDuration(stroke)) : undefined }
+        ? {
+            what: `${count} strokes`,
+            meta: seconds(step.t - step.from),
+          }
+        : {
+            what: 'Stroke',
+            meta: stroke
+              ? seconds(strokeDuration(stroke))
+              : undefined,
+          }
     }
     case 'label':
-      return { what: added?.w ? 'Zone added' : 'Label added', name: added?.text, naming: true }
+      return {
+        what: added?.w ? 'Zone added' : 'Label added',
+        name: added?.text,
+        naming: true,
+      }
     case 'relabel':
-      if (event.detail === 'renamed')
-        return { what: 'Renamed', from: old?.text, name: changed?.text, naming: true }
-      return { what: event.detail === 'recolored' ? 'Recolored' : 'Moved', name: changed?.text, meta: count > 1 ? `${count} times` : undefined }
+      if (event.detail === 'renamed') {
+        return {
+          what: 'Renamed',
+          from: old?.text,
+          name: changed?.text,
+          naming: true,
+        }
+      }
+      return {
+        what: event.detail === 'recolored'
+          ? 'Recolored'
+          : 'Moved',
+        name: changed?.text,
+        meta: count > 1
+          ? `${count} times`
+          : undefined,
+      }
     case 'unlabel':
       return { what: 'Removed', name: removed?.text }
     case 'undo':
     case 'redo': {
       const kinds = new Set(run.map(act => act.type))
-      return { what: kinds.size > 1 ? 'Undo, redo' : event.type === 'undo' ? 'Undo' : 'Redo', meta: count > 1 ? describeTally(tallyOf(run)) : undefined }
+      return {
+        what: kinds.size > 1
+          ? 'Undo, redo'
+          : event.type === 'undo'
+            ? 'Undo'
+            : 'Redo',
+        meta: count > 1
+          ? describeTally(tallyOf(run))
+          : undefined,
+      }
     }
     case 'clear': {
       const items = (events[step.first - 1]?.strokes?.length ?? 0) + (events[step.first - 1]?.labels?.length ?? 0)
-      return { what: 'Cleared', meta: `${items} ${items === 1 ? 'item' : 'items'}` }
+      return { what: 'Cleared', meta: `${items} ${items === 1
+        ? 'item'
+        : 'items'}` }
     }
     case 'help': {
       const counter = parseCounter(event.detail)
-      return { what: 'Check', meta: counter ? `${counter.named} of ${counter.of} named` : undefined }
+      return {
+        what: 'Check',
+        meta: counter
+          ? `${counter.named} of ${counter.of} named`
+          : undefined,
+      }
     }
   }
 }

@@ -44,7 +44,9 @@ function lines(el: HTMLElement): DOMRect[] {
       continue
     const range = document.createRange()
     range.selectNodeContents(node)
-    boxes.push(...[...range.getClientRects()].filter(box => box.width > 0))
+    boxes.push(...[
+      ...range.getClientRects(),
+    ].filter(box => box.width > 0))
   }
   return boxes
 }
@@ -55,7 +57,9 @@ function measure() {
     return
   }
   const boxes = lines(body.value)
-  const word = props.side === 'right' ? boxes.at(-1) : boxes[0]
+  const word = props.side === 'right'
+    ? boxes.at(-1)
+    : boxes[0]
   if (!word) {
     arrow.value = null
     return
@@ -69,11 +73,18 @@ function measure() {
   const letters = document.createRange()
   letters.selectNodeContents(noteEl.value)
   const line = letters.getClientRects()[0] ?? noteEl.value.getBoundingClientRect()
-  const band = { left: line.left, right: line.right, top: line.top + line.height * 0.45, bottom: line.top + line.height * 0.75 }
+  const band = {
+    left: line.left,
+    right: line.right,
+    top: line.top + line.height * 0.45,
+    bottom: line.top + line.height * 0.75,
+  }
   const start = nearestOutside(band, tip, GAP)
   const origin = root.value.getBoundingClientRect()
   const relative = (point: { x: number, y: number }) => ({ x: point.x - origin.left, y: point.y - origin.top })
-  arrow.value = start ? arrowBetween(relative(start), relative(tip)) : null
+  arrow.value = start
+    ? arrowBetween(relative(start), relative(tip))
+    : null
 }
 
 // The text wraps, the note changes size and place, a font arrives: the arrow is drawn again
@@ -82,7 +93,9 @@ onMounted(() => {
   document.fonts?.ready.then(measure)
 })
 // The observer already sees every resize that moves the arrow; the bracket needs no measuring
-useResizeObserver(() => props.mark === 'arrow' ? [root.value, body.value, noteEl.value] : [], measure)
+useResizeObserver(() => props.mark === 'arrow'
+  ? [root.value, body.value, noteEl.value]
+  : [], measure)
 watch(() => [props.mark, props.side, props.note], () => nextTick(measure))
 </script>
 

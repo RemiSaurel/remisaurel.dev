@@ -19,11 +19,15 @@ interface Paint {
 }
 
 function attr(value: number | string | undefined, name: string) {
-  return value === undefined ? '' : ` ${name}="${value}"`
+  return value === undefined
+    ? ''
+    : ` ${name}="${value}"`
 }
 
 function paintFor(color: ArtNodeColor | undefined, parent: Paint, theme: ArtTheme): Paint {
-  return color ? { bg: parent.bg, ink: colorPair(color)[theme] } : parent
+  return color
+    ? { bg: parent.bg, ink: colorPair(color)[theme] }
+    : parent
 }
 
 function renderNode(node: ArtNode, parent: Paint, options: ArtRenderOptions): string {
@@ -31,7 +35,9 @@ function renderNode(node: ArtNode, parent: Paint, options: ArtRenderOptions): st
     return ''
   const paint = paintFor(node.color, parent, options.theme)
   const stroke = (node.stroke ?? 1) * options.stroke
-  const opacity = node.opacity === 1 ? undefined : node.opacity
+  const opacity = node.opacity === 1
+    ? undefined
+    : node.opacity
   const open = `<g transform="${nodeTransform(node)}"${attr(opacity, 'opacity')}>`
 
   if (isGroup(node))
@@ -44,7 +50,11 @@ function renderNode(node: ArtNode, parent: Paint, options: ArtRenderOptions): st
     if (shape.kind === 'path') {
       const fill = shape.filled ? paint.ink : 'none'
       const alpha = shape.opacity ?? 1
-      return `<path d="${shape.d}" fill="${fill}" stroke="${paint.ink}" stroke-opacity="${alpha}"${shape.filled ? ` fill-opacity="${alpha}"` : ''} stroke-width="${stroke}"${shape.dashed ? ` stroke-dasharray="${dash}"` : ''}/>`
+      return `<path d="${shape.d}" fill="${fill}" stroke="${paint.ink}" stroke-opacity="${alpha}"${shape.filled
+        ? ` fill-opacity="${alpha}"`
+        : ''} stroke-width="${stroke}"${shape.dashed
+        ? ` stroke-dasharray="${dash}"`
+        : ''}/>`
     }
     return `<circle cx="${shape.x}" cy="${shape.y}" r="${shape.r}" fill="${shape.filled ? paint.ink : paint.bg}" stroke="${paint.ink}"${attr(shape.opacity, 'opacity')} stroke-width="${stroke}"/>`
   })

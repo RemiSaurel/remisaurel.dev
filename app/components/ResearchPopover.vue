@@ -38,8 +38,14 @@ const placement = computed(() => {
     return null
 
   const box = props.size ?? { hw: 0, hh: 0 }
-  const side = pos.x > VIEW_W * 0.5 ? 'left' : 'right'
-  const align = pos.y < VIEW_H * 0.3 ? 'top' : pos.y > VIEW_H * 0.7 ? 'bottom' : 'middle'
+  const side = pos.x > VIEW_W * 0.5
+    ? 'left'
+    : 'right'
+  const align = pos.y < VIEW_H * 0.3
+    ? 'top'
+    : pos.y > VIEW_H * 0.7
+      ? 'bottom'
+      : 'middle'
 
   const style: Record<string, string> = side === 'right'
     ? { left: `calc(${percent(pos.x + box.hw, VIEW_W)} + ${GAP})` }

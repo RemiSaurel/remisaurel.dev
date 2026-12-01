@@ -15,7 +15,14 @@ function stroke(id: number, start: number, ts: number[]): Stroke {
 }
 
 function label(id: number, start: number, text = 'nucleus'): Label {
-  return { id, x: 10, y: 20, color: DEFAULT_INK, text, start }
+  return {
+    id,
+    x: 10,
+    y: 20,
+    color: DEFAULT_INK,
+    text,
+    start,
+  }
 }
 
 describe('inks', () => {
@@ -112,14 +119,33 @@ describe('labels', () => {
   })
 
   it('keeps a zone, and makes a zone too small a point', () => {
-    const zone = addLabel(emptyDrawing(), { ...label(1, 0), w: 60, h: 40 }).labels[0]!
-    expect([isZone(zone), zone.w, zone.h]).toEqual([true, 60, 40])
-    const tiny = addLabel(emptyDrawing(), { ...label(2, 0), w: MIN_ZONE - 1, h: 40 }).labels[0]!
-    expect([isZone(tiny), tiny.w, tiny.h]).toEqual([false, undefined, undefined])
+    const zone = addLabel(emptyDrawing(), {
+      ...label(1, 0),
+      w: 60,
+      h: 40,
+    }).labels[0]!
+    expect([
+      isZone(zone),
+      zone.w,
+      zone.h,
+    ]).toEqual([true, 60, 40])
+    const tiny = addLabel(emptyDrawing(), {
+      ...label(2, 0),
+      w: MIN_ZONE - 1,
+      h: 40,
+    }).labels[0]!
+    expect([
+      isZone(tiny),
+      tiny.w,
+      tiny.h,
+    ]).toEqual([false, undefined, undefined])
   })
 
   it('replaces a colour that is not a hex colour', () => {
-    expect(addLabel(emptyDrawing(), { ...label(1, 0), color: 'url(#x)' }).labels[0]!.color).toBe(DEFAULT_INK)
+    expect(addLabel(emptyDrawing(), {
+      ...label(1, 0),
+      color: 'url(#x)',
+    }).labels[0]!.color).toBe(DEFAULT_INK)
   })
 
   it('clears a sheet that only has labels', () => {
@@ -129,7 +155,11 @@ describe('labels', () => {
 })
 
 describe('editLabel', () => {
-  const base = addLabel(emptyDrawing(), { ...label(1, 0), w: 60, h: 40 })
+  const base = addLabel(emptyDrawing(), {
+    ...label(1, 0),
+    w: 60,
+    h: 40,
+  })
 
   it('moves a label and keeps its zone', () => {
     const moved = editLabel(base, 1, { x: 100, y: 120 }).labels[0]!
@@ -175,19 +205,30 @@ describe('zones', () => {
 
 describe('timeline', () => {
   it('lasts as long as the strokes when they follow each other', () => {
-    const { items, duration } = timelineOf([stroke(1, 0, [0, 100]), stroke(2, 100, [0, 50])])
-    expect(items.map(i => [i.from, i.to])).toEqual([[0, 100], [100, 150]])
+    const { items, duration } = timelineOf([
+      stroke(1, 0, [0, 100]),
+      stroke(2, 100, [0, 50]),
+    ])
+    expect(items.map(i => [i.from, i.to])).toEqual([
+      [0, 100],
+      [100, 150],
+    ])
     expect(duration).toBe(150)
   })
 
   it('squeezes a long pause down to the maximum gap', () => {
-    const { items, duration } = timelineOf([stroke(1, 0, [0, 100]), stroke(2, 5100, [0, 50])], [], 600)
+    const { items, duration } = timelineOf([
+      stroke(1, 0, [0, 100]),
+      stroke(2, 5100, [0, 50]),
+    ], [], 600)
     expect(items[1]!.from).toBe(700)
     expect(duration).toBe(750)
   })
 
   it('starts at zero even when the first stroke came late', () => {
-    expect(timelineOf([stroke(1, 9000, [0, 100])]).items[0]!.from).toBe(0)
+    expect(timelineOf([
+      stroke(1, 9000, [0, 100]),
+    ]).items[0]!.from).toBe(0)
   })
 
   it('is empty for an empty drawing', () => {
@@ -195,24 +236,38 @@ describe('timeline', () => {
   })
 
   it('puts a label after the stroke that came before it, and squeezes the wait', () => {
-    const { labels, duration } = timelineOf([stroke(1, 0, [0, 100])], [label(1, 5000)])
+    const { labels, duration } = timelineOf([
+      stroke(1, 0, [0, 100]),
+    ], [
+      label(1, 5000),
+    ])
     expect(labels.map(l => l.at)).toEqual([700])
     expect(duration).toBe(700)
   })
 
   it('puts a label between two strokes where it was made', () => {
-    const { items, labels } = timelineOf([stroke(1, 0, [0, 100]), stroke(2, 1000, [0, 50])], [label(1, 400)])
+    const { items, labels } = timelineOf([
+      stroke(1, 0, [0, 100]),
+      stroke(2, 1000, [0, 50]),
+    ], [
+      label(1, 400),
+    ])
     expect(labels[0]!.at).toBe(400)
     expect(items[1]!.from).toBe(1000)
   })
 
   it('starts at zero when the first thing done is a label', () => {
-    expect(timelineOf([], [label(1, 9000)]).labels[0]!.at).toBe(0)
+    expect(timelineOf([], [
+      label(1, 9000),
+    ]).labels[0]!.at).toBe(0)
   })
 })
 
 describe('strokesAt', () => {
-  const timeline = timelineOf([stroke(1, 0, [0, 50, 100]), stroke(2, 100, [0, 50, 100])])
+  const timeline = timelineOf([
+    stroke(1, 0, [0, 50, 100]),
+    stroke(2, 100, [0, 50, 100]),
+  ])
 
   it('starts with the first point of the first stroke', () => {
     expect(strokesAt(timeline, 0).map(s => s.points.length)).toEqual([1])
@@ -236,7 +291,12 @@ describe('strokesAt', () => {
 })
 
 describe('labelsAt', () => {
-  const timeline = timelineOf([stroke(1, 0, [0, 100])], [label(1, 100), label(2, 200, 'membrane')])
+  const timeline = timelineOf([
+    stroke(1, 0, [0, 100]),
+  ], [
+    label(1, 100),
+    label(2, 200, 'membrane'),
+  ])
 
   it('shows a label once its time has come', () => {
     expect(labelsAt(timeline, 50)).toEqual([])
@@ -270,6 +330,9 @@ describe('strokePath', () => {
 
   it('measures a stroke by its last point', () => {
     expect(strokeDuration(stroke(1, 0, [0, 10, 25]))).toBe(25)
-    expect(strokeDuration({ ...stroke(1, 0, []), points: [] })).toBe(0)
+    expect(strokeDuration({
+      ...stroke(1, 0, []),
+      points: [],
+    })).toBe(0)
   })
 })

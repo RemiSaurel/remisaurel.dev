@@ -87,8 +87,18 @@ watch(pickerOpen, (open) => {
 })
 
 const POPOVER_UI = { content: 'rounded-xl bg-white shadow-lg ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800' }
-const PICKER_CONTENT = { side: 'bottom', align: 'start', sideOffset: 8, collisionPadding: 16 } as const
-const INSPECTOR_CONTENT = { side: 'bottom', align: 'start', sideOffset: 6, collisionPadding: 16 } as const
+const PICKER_CONTENT = {
+  side: 'bottom',
+  align: 'start',
+  sideOffset: 8,
+  collisionPadding: 16,
+} as const
+const INSPECTOR_CONTENT = {
+  side: 'bottom',
+  align: 'start',
+  sideOffset: 6,
+  collisionPadding: 16,
+} as const
 
 // --- State of the labels ---
 
@@ -146,7 +156,11 @@ function toBoard(e: { clientX: number, clientY: number }): [number, number] {
   ]
 }
 
-const pressureOf = (e: PointerEvent) => (e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5)
+function pressureOf(e: PointerEvent) {
+  return e.pointerType === 'pen' && e.pressure > 0
+    ? e.pressure
+    : 0.5
+}
 
 function onDown(e: PointerEvent) {
   if (props.readonly || replaying.value || !e.isPrimary || e.button !== 0)
@@ -164,7 +178,15 @@ function onDown(e: PointerEvent) {
   inspecting.value = null
   const [x, y] = toBoard(e)
   if (mode.value === 'label') {
-    marquee.value = { x0: clamp(x, props.board.width), y0: clamp(y, props.board.height), x1: x, y1: y, cx: e.clientX, cy: e.clientY, dragged: false }
+    marquee.value = {
+      x0: clamp(x, props.board.width),
+      y0: clamp(y, props.board.height),
+      x1: x,
+      y1: y,
+      cx: e.clientX,
+      cy: e.clientY,
+      dragged: false,
+    }
     return
   }
   props.drawing.begin(x, y, pressureOf(e), e.pointerType === 'pen')
@@ -176,12 +198,19 @@ function onMove(e: PointerEvent) {
   const box = marquee.value
   if (box) {
     const [x, y] = toBoard(e)
-    marquee.value = { ...box, x1: clamp(x, props.board.width), y1: clamp(y, props.board.height), dragged: Math.hypot(e.clientX - box.cx, e.clientY - box.cy) > DRAG_THRESHOLD }
+    marquee.value = {
+      ...box,
+      x1: clamp(x, props.board.width),
+      y1: clamp(y, props.board.height),
+      dragged: Math.hypot(e.clientX - box.cx, e.clientY - box.cy) > DRAG_THRESHOLD,
+    }
     return
   }
   // A fast stroke moves many times between two events: the coalesced ones keep the curve smooth
   const moves = e.getCoalescedEvents?.() ?? []
-  for (const move of moves.length ? moves : [e]) {
+  for (const move of moves.length
+    ? moves
+    : [e]) {
     const [x, y] = toBoard(move)
     props.drawing.extend(x, y, pressureOf(move))
   }
@@ -199,7 +228,9 @@ function onUp(e: PointerEvent) {
   marquee.value = null
   // A click names a point, a drag names the zone around a part: too thin a drag is a click
   const zone = zoneOf({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 })
-  startDraft(box.dragged && zone.w >= MIN_ZONE && zone.h >= MIN_ZONE ? zone : { x: box.x0, y: box.y0 })
+  startDraft(box.dragged && zone.w >= MIN_ZONE && zone.h >= MIN_ZONE
+    ? zone
+    : { x: box.x0, y: box.y0 })
 }
 
 function onCancel(e: PointerEvent) {
@@ -225,7 +256,12 @@ function onKeydown(e: KeyboardEvent) {
 
 function startDraft(at: { x: number, y: number, w?: number, h?: number }) {
   commitDraft()
-  draft.value = { id: ++draftId, ...at, color: color.value, text: '' }
+  draft.value = {
+    id: ++draftId,
+    ...at,
+    color: color.value,
+    text: '',
+  }
   nextTick(() => draftInput.value?.focus())
 }
 
@@ -236,7 +272,9 @@ function commitDraft(id?: number) {
     return
   draft.value = null
   // The label takes the colour in hand, which is the one its draft was drawn in
-  props.drawing.addLabel(current.x, current.y, current.text, current.w !== undefined ? { w: current.w, h: current.h! } : undefined)
+  props.drawing.addLabel(current.x, current.y, current.text, current.w !== undefined
+    ? { w: current.w, h: current.h! }
+    : undefined)
 }
 
 // The input says which draft it belongs to: removed from the page it blurs once more, when the draft
@@ -271,7 +309,13 @@ function onPinDown(e: PointerEvent, label: Label) {
   const el = e.currentTarget as HTMLElement
   el.setPointerCapture(e.pointerId)
   rect = svg.value!.getBoundingClientRect()
-  pinDrag = { label, cx: e.clientX, cy: e.clientY, moved: false, wasInspected: inspecting.value === label.id }
+  pinDrag = {
+    label,
+    cx: e.clientX,
+    cy: e.clientY,
+    moved: false,
+    wasInspected: inspecting.value === label.id,
+  }
 }
 
 function onPinMove(e: PointerEvent) {
@@ -285,7 +329,15 @@ function onPinMove(e: PointerEvent) {
   inspecting.value = null
   const { label } = pinDrag
   const scale = props.board.width / rect!.width
-  moving.value = { id: label.id, ...clampToBoard({ x: label.x + dx * scale, y: label.y + dy * scale, w: label.w, h: label.h }, props.board) }
+  moving.value = {
+    id: label.id,
+    ...clampToBoard({
+      x: label.x + dx * scale,
+      y: label.y + dy * scale,
+      w: label.w,
+      h: label.h,
+    }, props.board),
+  }
 }
 
 function onPinUp(e: PointerEvent) {
@@ -347,7 +399,12 @@ const percent = (n: number) => `${n * 100}%`
 
 // An ink is stored once, as the learner chose it. On a dark sheet a colour too dark to be seen is shown light,
 // which the stylesheet picks, so nothing depends on the theme being known when the page is rendered
-const inkStyle = (color: string) => ({ '--ink': color, '--ink-dark': inkOnDark(color) })
+function inkStyle(color: string) {
+  return {
+    '--ink': color,
+    '--ink-dark': inkOnDark(color),
+  }
+}
 
 function markStyle(label: Pick<Label, 'x' | 'y' | 'w' | 'h' | 'color'>) {
   const style: Record<string, string> = {
@@ -374,8 +431,12 @@ function placementOf(label: { x: number, y: number, w?: number }, was?: Placemen
   const centre = label.x + (label.w ?? 0) / 2
   const edge = props.board.width
   return {
-    flip: was ? centre > edge * (was.flip ? 0.6 : 0.68) : centre > edge * 0.65,
-    top: label.w !== undefined && (was ? label.y < (was.top ? 38 : 30) : label.y < 30),
+    flip: was
+      ? centre > edge * (was.flip ? 0.6 : 0.68)
+      : centre > edge * 0.65,
+    top: label.w !== undefined && (was
+      ? label.y < (was.top ? 38 : 30)
+      : label.y < 30),
   }
 }
 
@@ -383,17 +444,32 @@ const marqueeStyle = computed(() => {
   const box = marquee.value
   if (!box?.dragged)
     return null
-  return markStyle({ ...zoneOf({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 }), color: color.value })
+  return markStyle({
+    ...zoneOf({ x: box.x0, y: box.y0 }, { x: box.x1, y: box.y1 }),
+    color: color.value,
+  })
 })
 
 // --- Replay ---
 
 const timeline = computed(() => timelineOf(strokes.value, labels.value))
-const shown = computed(() => props.frame ? props.frame.strokes : replaying.value ? strokesAt(timeline.value, clock.value) : strokes.value)
+const shown = computed(() => props.frame
+  ? props.frame.strokes
+  : replaying.value
+    ? strokesAt(timeline.value, clock.value)
+    : strokes.value)
 const shownLabels = computed<Label[]>(() => {
-  const list = props.frame ? props.frame.labels : replaying.value ? labelsAt(timeline.value, clock.value) : labels.value
+  const list = props.frame
+    ? props.frame.labels
+    : replaying.value
+      ? labelsAt(timeline.value, clock.value)
+      : labels.value
   const to = moving.value
-  return to ? list.map(label => label.id === to.id ? { ...label, x: to.x, y: to.y } : label) : list
+  return to
+    ? list.map(label => label.id === to.id
+        ? { ...label, x: to.x, y: to.y }
+        : label)
+    : list
 })
 
 // The side of each name is kept as the labels change (see placementOf)
@@ -445,11 +521,17 @@ function toggleReplay() {
 const hint = computed(() => {
   if (props.readonly || replaying.value || live.value || draft.value || marquee.value)
     return null
-  if (mode.value === 'pen')
-    return strokes.value.length || labels.value.length ? null : { text: 'Draw here with a mouse, a finger or a pen', low: false }
+  if (mode.value === 'pen') {
+    return strokes.value.length || labels.value.length
+      ? null
+      : { text: 'Draw here with a mouse, a finger or a pen', low: false }
+  }
   if (labels.value.length)
     return null
-  return { text: strokes.value.length ? 'Click a part of your drawing, or drag around it, then type its name' : 'Nothing to name yet: draw first', low: true }
+  return {
+    text: strokes.value.length ? 'Click a part of your drawing, or drag around it, then type its name' : 'Nothing to name yet: draw first',
+    low: true,
+  }
 })
 
 onBeforeUnmount(stop)

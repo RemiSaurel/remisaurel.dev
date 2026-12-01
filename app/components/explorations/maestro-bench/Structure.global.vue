@@ -71,10 +71,46 @@ const MODELS = {
 const execution = (id: string, start: number, end: number): Execution => ({ id, start, end })
 
 const experiments = ref<Experiment[]>([
-  { id: 'm2', name: 'Mistral · prompt v2', model: 'mistral', prompt: 'v2', start: 0, executions: [execution('m2-1', 0, 40)] },
-  { id: 'c2', name: 'Claude · prompt v2', model: 'claude', prompt: 'v2', start: 0, executions: [execution('c2-1', 0, 55)] },
-  { id: 'm3', name: 'Mistral · prompt v3', model: 'mistral', prompt: 'v3', start: 40, executions: [execution('m3-1', 40, 95)] },
-  { id: 'c3', name: 'Claude · prompt v3', model: 'claude', prompt: 'v3', start: 55, executions: [execution('c3-1', 55, 100)] },
+  {
+    id: 'm2',
+    name: 'Mistral · prompt v2',
+    model: 'mistral',
+    prompt: 'v2',
+    start: 0,
+    executions: [
+      execution('m2-1', 0, 40),
+    ],
+  },
+  {
+    id: 'c2',
+    name: 'Claude · prompt v2',
+    model: 'claude',
+    prompt: 'v2',
+    start: 0,
+    executions: [
+      execution('c2-1', 0, 55),
+    ],
+  },
+  {
+    id: 'm3',
+    name: 'Mistral · prompt v3',
+    model: 'mistral',
+    prompt: 'v3',
+    start: 40,
+    executions: [
+      execution('m3-1', 40, 95),
+    ],
+  },
+  {
+    id: 'c3',
+    name: 'Claude · prompt v3',
+    model: 'claude',
+    prompt: 'v3',
+    start: 55,
+    executions: [
+      execution('c3-1', 55, 100),
+    ],
+  },
 ])
 
 // The experiment whose executions are shown: one at a time, the others are folded
@@ -93,11 +129,35 @@ const domain = computed(() => Math.max(100, ...experiments.value.map(endOf)))
 
 // Rows in reading order, like the spans of a trace
 const rows = computed<Row[]>(() => [
-  { id: 'study', level: 'study', depth: 0, name: 'ASAG', start: 0, end: domain.value },
-  { id: 'batch', level: 'batch', depth: 1, name: 'Prompt v2 vs v3', start: 0, end: domain.value },
+  {
+    id: 'study',
+    level: 'study',
+    depth: 0,
+    name: 'ASAG',
+    start: 0,
+    end: domain.value,
+  },
+  {
+    id: 'batch',
+    level: 'batch',
+    depth: 1,
+    name: 'Prompt v2 vs v3',
+    start: 0,
+    end: domain.value,
+  },
   ...experiments.value.flatMap(experiment => [
-    { id: experiment.id, level: 'experiment' as const, depth: 2, name: experiment.name, start: experiment.start, end: endOf(experiment), experiment },
-    ...(open.value === experiment.id ? experiment.executions : []).map((run, index) => ({
+    {
+      id: experiment.id,
+      level: 'experiment' as const,
+      depth: 2,
+      name: experiment.name,
+      start: experiment.start,
+      end: endOf(experiment),
+      experiment,
+    },
+    ...(open.value === experiment.id
+      ? experiment.executions
+      : []).map((run, index) => ({
       id: run.id,
       level: 'execution' as const,
       depth: 3,
@@ -133,7 +193,9 @@ const guided = computed(() => {
       while (list[at]!.depth > depth)
         at--
       const last = isLast(at)
-      guides.push(depth === row.depth ? (last ? 'elbow' : 'tee') : (last ? 'none' : 'pass'))
+      guides.push(depth === row.depth
+        ? (last ? 'elbow' : 'tee')
+        : (last ? 'none' : 'pass'))
     }
     return { row, guides }
   })
@@ -153,7 +215,9 @@ const playing = ref(false)
 const speed = ref(1)
 
 // Where the clock stops: the end of the study, or of the execution added last
-const horizon = computed(() => Math.max(domain.value, ...experiments.value.flatMap(experiment => experiment.executions.map(one => (one.born === undefined ? 0 : one.born + one.end - one.start)))))
+const horizon = computed(() => Math.max(domain.value, ...experiments.value.flatMap(experiment => experiment.executions.map(one => (one.born === undefined
+  ? 0
+  : one.born + one.end - one.start)))))
 
 const { pause: stopClock, resume: startClock } = useRafFn(({ delta }) => {
   time.value = Math.min(time.value + (Math.min(delta, 100) / 1000) * speed.value / UNIT, horizon.value)
@@ -161,7 +225,9 @@ const { pause: stopClock, resume: startClock } = useRafFn(({ delta }) => {
     playing.value = false
 }, { immediate: false })
 
-watch(playing, on => (on ? startClock() : stopClock()))
+watch(playing, on => (on
+  ? startClock()
+  : stopClock()))
 
 // How much of a bar is drawn: it fills over its own length, from its start (or from when it was born)
 const progress = (start: number, end: number, born = start) => Math.min(1, Math.max(0, (time.value - born) / (end - start)))
@@ -196,7 +262,9 @@ function cycleSpeed() {
 }
 
 function toggle(experiment: Experiment) {
-  open.value = open.value === experiment.id ? '' : experiment.id
+  open.value = open.value === experiment.id
+    ? ''
+    : experiment.id
   // A row that folds away takes the selection to its experiment
   if (open.value !== experiment.id && selected.value.startsWith(`${experiment.id}-`))
     selected.value = experiment.id
@@ -210,8 +278,15 @@ function runAgain(experiment: Experiment) {
   sweepEnd.value = 0
   open.value = experiment.id
   const start = endOf(experiment)
-  const born = prefersReducedMotion.value ? time.value - RERUN_LENGTH : time.value
-  experiment.executions.push({ id: `${experiment.id}-${experiment.executions.length + 1}`, start, end: start + RERUN_LENGTH, born })
+  const born = prefersReducedMotion.value
+    ? time.value - RERUN_LENGTH
+    : time.value
+  experiment.executions.push({
+    id: `${experiment.id}-${experiment.executions.length + 1}`,
+    start,
+    end: start + RERUN_LENGTH,
+    born,
+  })
   playing.value = !prefersReducedMotion.value
 }
 

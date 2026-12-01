@@ -340,7 +340,9 @@ export const researchNodes: ResearchNode[] = rawNodes.map((node) => {
   if (!position)
     throw new Error(`[research] node "${node.id}" has no position in LAYOUT`)
   const { x, y } = position
-  const pub = node.publication ? findPublication(node.publication) : undefined
+  const pub = node.publication
+    ? findPublication(node.publication)
+    : undefined
 
   return {
     ...node,

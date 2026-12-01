@@ -2,9 +2,21 @@ import type { ExpectedPart } from './labelMatch'
 import { describe, expect, it } from 'vitest'
 import { checkLabels, editDistance, namesPart, normalizeLabel } from './labelMatch'
 
-const NUCLEUS: ExpectedPart = { id: 'nucleus', name: 'Nucleus', accepts: ['nucleus', 'noyau'] }
-const MITO: ExpectedPart = { id: 'mito', name: 'Mitochondria', accepts: ['mitochondria', 'mitochondrion', 'mitochondrie'] }
-const ER: ExpectedPart = { id: 'er', name: 'Endoplasmic reticulum', accepts: ['endoplasmic reticulum', 'er'] }
+const NUCLEUS: ExpectedPart = {
+  id: 'nucleus',
+  name: 'Nucleus',
+  accepts: ['nucleus', 'noyau'],
+}
+const MITO: ExpectedPart = {
+  id: 'mito',
+  name: 'Mitochondria',
+  accepts: ['mitochondria', 'mitochondrion', 'mitochondrie'],
+}
+const ER: ExpectedPart = {
+  id: 'er',
+  name: 'Endoplasmic reticulum',
+  accepts: ['endoplasmic reticulum', 'er'],
+}
 const PARTS = [NUCLEUS, MITO, ER]
 
 describe('normalizeLabel', () => {

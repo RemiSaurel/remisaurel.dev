@@ -3,7 +3,9 @@ const route = useRoute()
 
 const slug = computed(() => {
   const s = route.params.slug
-  return Array.isArray(s) ? s.join('/') : s
+  return Array.isArray(s)
+    ? s.join('/')
+    : s
 })
 
 const { data: page, status } = await useAsyncData(
@@ -20,7 +22,9 @@ usePageSeo({
   title: () => page.value?.title ?? 'Post not found',
   description: () => page.value?.description,
   type: 'article',
-  publishedAt: () => page.value?.date ? new Date(page.value.date).toISOString() : undefined,
+  publishedAt: () => page.value?.date
+    ? new Date(page.value.date).toISOString()
+    : undefined,
   ogPath: page.value ? undefined : '/',
   noindex: !page.value,
 })

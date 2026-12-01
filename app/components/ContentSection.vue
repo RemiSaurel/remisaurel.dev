@@ -18,7 +18,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { prefersReducedMotion } = usePrefersReducedMotion()
 
-const layoutTransition = computed(() => prefersReducedMotion.value ? { duration: 0 } : { layout: VIEW_MORPH_TRANSITION })
+const layoutTransition = computed(() => prefersReducedMotion.value
+  ? { duration: 0 }
+  : { layout: VIEW_MORPH_TRANSITION })
 </script>
 
 <template>

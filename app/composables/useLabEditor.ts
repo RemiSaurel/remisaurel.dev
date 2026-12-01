@@ -43,8 +43,16 @@ export function parseComposition(text: string): ArtComposition | null {
     if (!value || !Array.isArray(value.layers))
       return null
     const layers = value.layers.map(normalizeNode).filter((node: ArtNode | null): node is ArtNode => !!node)
-    const grain = typeof value.grain === 'number' && value.grain > 0 ? Math.min(1, value.grain) : undefined
-    return { grid: value.grid !== false, ...(grain ? { grain } : {}), layers }
+    const grain = typeof value.grain === 'number' && value.grain > 0
+      ? Math.min(1, value.grain)
+      : undefined
+    return {
+      grid: value.grid !== false,
+      ...(grain
+        ? { grain }
+        : {}),
+      layers,
+    }
   }
   catch {
     return null
@@ -68,7 +76,15 @@ export function useLabEditor() {
     let order = 0
     const walk = (siblings: ArtNode[], parent: ArtGroup | null, ancestors: ArtGroup[]) => {
       siblings.forEach((node, index) => {
-        map.set(node.id, { node, parent, siblings, index, depth: ancestors.length, ancestors, order: order++ })
+        map.set(node.id, {
+          node,
+          parent,
+          siblings,
+          index,
+          depth: ancestors.length,
+          ancestors,
+          order: order++,
+        })
         if (isGroup(node))
           walk(node.children, node, [...ancestors, node])
       })
@@ -78,12 +94,16 @@ export function useLabEditor() {
   })
 
   function entry(id: string | null | undefined) {
-    return id ? entries.value.get(id) : undefined
+    return id
+      ? entries.value.get(id)
+      : undefined
   }
 
   const selectedNodes = computed(() => selectedIds.value.map(id => entry(id)?.node).filter((node): node is ArtNode => !!node))
   /** The one node the inspector edits, when exactly one is selected. */
-  const selectedNode = computed(() => selectedNodes.value.length === 1 ? selectedNodes.value[0]! : null)
+  const selectedNode = computed(() => selectedNodes.value.length === 1
+    ? selectedNodes.value[0]!
+    : null)
   const primaryId = computed(() => selectedIds.value.at(-1) ?? null)
 
   /** Selected nodes minus those already inside a selected group, in drawing order. */
@@ -102,7 +122,9 @@ export function useLabEditor() {
 
   // History: snapshots of the whole composition, coalesced while an edit is in motion
 
-  const history = ref<string[]>([serialize(composition.value)])
+  const history = ref<string[]>([
+    serialize(composition.value),
+  ])
   const historyIndex = ref(0)
   let applyingHistory = false
   let settleTimer: ReturnType<typeof setTimeout> | undefined
@@ -187,10 +209,14 @@ export function useLabEditor() {
     catch {}
     try {
       const draft = localStorage.getItem(DRAFT_KEY)
-      const parsed = draft ? parseComposition(draft) : null
+      const parsed = draft
+        ? parseComposition(draft)
+        : null
       if (parsed) {
         replaceSilently(parsed)
-        history.value = [serialize(parsed)]
+        history.value = [
+          serialize(parsed),
+        ]
         historyIndex.value = 0
       }
     }
@@ -215,7 +241,11 @@ export function useLabEditor() {
   // Guides
 
   function addGuide(axis: Guide['axis'], value: number) {
-    const guide: Guide = { id: newId(), axis, value }
+    const guide: Guide = {
+      id: newId(),
+      axis,
+      value,
+    }
     guides.value.push(guide)
     return guide.id
   }
@@ -271,7 +301,9 @@ export function useLabEditor() {
   /** "Rings", "Rings copy", "Rings copy 2"… never "Rings copy copy". */
   function uniqueName(name: string) {
     const base = name.replace(/ copy(?: \d+)?$/, '')
-    const taken = new Set([...entries.value.values()].map(item => item.node.name))
+    const taken = new Set([
+      ...entries.value.values(),
+    ].map(item => item.node.name))
     let candidate = `${base} copy`
     for (let i = 2; taken.has(candidate); i++)
       candidate = `${base} copy ${i}`
@@ -287,15 +319,21 @@ export function useLabEditor() {
   }
 
   function addLayer(type: LayerType) {
-    const sameType = [...entries.value.values()].filter(item => item.node.type === type).length
+    const sameType = [
+      ...entries.value.values(),
+    ].filter(item => item.node.type === type).length
     const { siblings, index } = insertionPoint()
     const parent = entry(primaryId.value)?.parent
     const layer = createLayer({
       type,
-      name: sameType ? `${LAYER_TYPES[type].label} ${sameType + 1}` : LAYER_TYPES[type].label,
+      name: sameType
+        ? `${LAYER_TYPES[type].label} ${sameType + 1}`
+        : LAYER_TYPES[type].label,
       seed: Math.floor(Math.random() * 1000),
       // Inside a group, the frame center is wherever the group's origin sits
-      ...(parent ? { x: 0, y: 0 } : {}),
+      ...(parent
+        ? { x: 0, y: 0 }
+        : {}),
     })
     siblings.splice(index, 0, layer)
     selectedIds.value = [layer.id]
@@ -315,13 +353,17 @@ export function useLabEditor() {
     if (!items.length)
       return
     const last = items.at(-1)!
-    const neighbour = items.length === 1 ? (last.siblings[last.index - 1] ?? last.siblings[last.index + 1]) : undefined
+    const neighbour = items.length === 1
+      ? (last.siblings[last.index - 1] ?? last.siblings[last.index + 1])
+      : undefined
     for (const item of items) {
       const current = entry(item.node.id)
       current?.siblings.splice(current.index, 1)
     }
     // Land on the neighbour below, so repeated deletes keep going
-    selectedIds.value = neighbour ? [neighbour.id] : []
+    selectedIds.value = neighbour
+      ? [neighbour.id]
+      : []
     hoveredId.value = null
   }
 
@@ -361,11 +403,15 @@ export function useLabEditor() {
   /** `null` goes back to inheriting, which keeps the JSON free of redundant colors. */
   function colorSelected(color: ArtNodeColor | null) {
     for (const node of selectedNodes.value) {
-      if (color)
+      if (color) {
         // A copy per node: custom colors are objects, and nodes must never share one
-        node.color = typeof color === 'string' ? color : { ...color }
-      else
+        node.color = typeof color === 'string'
+          ? color
+          : { ...color }
+      }
+      else {
         delete node.color
+      }
     }
   }
 
@@ -391,7 +437,9 @@ export function useLabEditor() {
   /** The groups a node inside `parentId` sits in, outermost first. */
   function groupChain(parentId: string | null): ArtGroup[] {
     const parent = entry(parentId)
-    return parent && isGroup(parent.node) ? [...parent.ancestors, parent.node] : []
+    return parent && isGroup(parent.node)
+      ? [...parent.ancestors, parent.node]
+      : []
   }
 
   function chainMatrix(groups: ArtGroup[]): Matrix {
@@ -410,7 +458,12 @@ export function useLabEditor() {
   /** A matrix as node fields, keeping the `prefer`red flips where they still fit. */
   function transformPatch(matrix: Matrix, prefer: Pick<ArtNode, 'flipX' | 'flipY'>, node = prefer): Partial<ArtNode> {
     const { x, y, rotation, scale, flipX, flipY } = decompose(matrix, prefer)
-    const patch: Partial<ArtNode> = { x: tidy(x), y: tidy(y), rotation: tidy(rotation), scale: tidy(scale) }
+    const patch: Partial<ArtNode> = {
+      x: tidy(x),
+      y: tidy(y),
+      rotation: tidy(rotation),
+      scale: tidy(scale),
+    }
     // Flags are only written when set or changed, so unflipped nodes keep a lean JSON
     if (flipX || node.flipX)
       patch.flipX = flipX
@@ -445,8 +498,12 @@ export function useLabEditor() {
     const source = entry(id)
     if (!source || isInside(id, parentId))
       return
-    const target = parentId ? entry(parentId)?.node : null
-    const list = target && isGroup(target) ? target.children : parentId ? null : composition.value.layers
+    const target = parentId
+      ? entry(parentId)?.node
+      : null
+    const list = target && isGroup(target)
+      ? target.children
+      : parentId ? null : composition.value.layers
     if (!list)
       return
     let at = index
@@ -454,7 +511,9 @@ export function useLabEditor() {
       at--
     if (list === source.siblings && at === source.index)
       return
-    const patch = list === source.siblings ? {} : rebase(source.node, source.ancestors, groupChain(parentId))
+    const patch = list === source.siblings
+      ? {}
+      : rebase(source.node, source.ancestors, groupChain(parentId))
     source.siblings.splice(source.index, 1)
     list.splice(Math.max(0, Math.min(list.length, at)), 0, source.node)
     Object.assign(source.node, patch)
@@ -462,8 +521,11 @@ export function useLabEditor() {
 
   function shiftSelected(step: number) {
     const item = entry(primaryId.value)
-    if (item && selectedIds.value.length === 1)
-      moveNode(item.node.id, item.parent?.id ?? null, item.index + (step > 0 ? step + 1 : step))
+    if (item && selectedIds.value.length === 1) {
+      moveNode(item.node.id, item.parent?.id ?? null, item.index + (step > 0
+        ? step + 1
+        : step))
+    }
   }
 
   function groupSelected() {
@@ -476,8 +538,15 @@ export function useLabEditor() {
     const cx = items.reduce((sum, item) => sum + item.node.x, 0) / items.length
     const cy = items.reduce((sum, item) => sum + item.node.y, 0) / items.length
     const children = items.map(item => ({ ...item.node, x: item.node.x - cx, y: item.node.y - cy }))
-    const groupCount = [...entries.value.values()].filter(item => isGroup(item.node)).length
-    const group = createGroup({ name: `Group ${groupCount + 1}`, x: cx, y: cy, children })
+    const groupCount = [
+      ...entries.value.values(),
+    ].filter(item => isGroup(item.node)).length
+    const group = createGroup({
+      name: `Group ${groupCount + 1}`,
+      x: cx,
+      y: cy,
+      children,
+    })
     for (const item of [...items].reverse())
       siblings.splice(item.index, 1)
     siblings.splice(topIndex - (items.length - 1), 0, group)
@@ -525,11 +594,15 @@ export function useLabEditor() {
     const origins = items.map((item, i) => apply(parents[i]!, [item.node.x, item.node.y]))
     const cx = origins.reduce((sum, [ox]) => sum + ox, 0) / origins.length
     const cy = origins.reduce((sum, [, oy]) => sum + oy, 0) / origins.length
-    const mirror: Matrix = axis === 'x' ? [-1, 0, 0, 1, 2 * cx, 0] : [1, 0, 0, -1, 0, 2 * cy]
+    const mirror: Matrix = axis === 'x'
+      ? [-1, 0, 0, 1, 2 * cx, 0]
+      : [1, 0, 0, -1, 0, 2 * cy]
     items.forEach(({ node }, i) => {
       const parent = parents[i]!
       const local = multiply(invert(parent), multiply(mirror, multiply(parent, nodeMatrix(node))))
-      const prefer = axis === 'x' ? { flipX: !node.flipX, flipY: node.flipY } : { flipX: node.flipX, flipY: !node.flipY }
+      const prefer = axis === 'x'
+        ? { flipX: !node.flipX, flipY: node.flipY }
+        : { flipX: node.flipX, flipY: !node.flipY }
       Object.assign(node, transformPatch(local, prefer, node))
     })
   }
@@ -538,8 +611,13 @@ export function useLabEditor() {
 
   /** Copied nodes carry their on-screen transform, so they paste where they were seen. */
   function copySelection() {
-    const layers = topSelection.value.map(item => ({ ...item.node, ...rebase(item.node, item.ancestors, []) }))
-    return layers.length ? JSON.stringify({ grid: composition.value.grid, layers }) : null
+    const layers = topSelection.value.map(item => ({
+      ...item.node,
+      ...rebase(item.node, item.ancestors, []),
+    }))
+    return layers.length
+      ? JSON.stringify({ grid: composition.value.grid, layers })
+      : null
   }
 
   function paste(nodes: ArtNode[]) {

@@ -20,7 +20,9 @@ function isHighlightable(root: HTMLElement, range: Range) {
   if (range.collapsed || !root.contains(range.commonAncestorContainer))
     return false
   const container = range.commonAncestorContainer
-  const element = container instanceof Element ? container : container.parentElement
+  const element = container instanceof Element
+    ? container
+    : container.parentElement
   return !element?.closest(EXCLUDED)
 }
 
@@ -31,7 +33,9 @@ export function useHighlightTarget(root: MaybeRefOrGetter<HTMLElement | null>, l
   const rect = ref<DOMRect | null>(null)
 
   function updateRect() {
-    rect.value = target.value ? target.value.range.getBoundingClientRect() : null
+    rect.value = target.value
+      ? target.value.range.getBoundingClientRect()
+      : null
   }
 
   function set(next: HighlightTarget | null) {
@@ -57,7 +61,9 @@ export function useHighlightTarget(root: MaybeRefOrGetter<HTMLElement | null>, l
       return
     }
     const range = selection.getRangeAt(0).cloneRange()
-    set(isHighlightable(el, range) ? { range, id: null } : null)
+    set(isHighlightable(el, range)
+      ? { range, id: null }
+      : null)
   }, 150)
 
   useEventListener(() => document, 'selectionchange', onSelectionChange)
@@ -66,8 +72,12 @@ export function useHighlightTarget(root: MaybeRefOrGetter<HTMLElement | null>, l
     if (!document.getSelection()?.isCollapsed)
       return
     const id = lookup.idAt(event.clientX, event.clientY)
-    const range = id ? lookup.rangeOf(id) : null
-    set(id && range ? { range, id } : null)
+    const range = id
+      ? lookup.rangeOf(id)
+      : null
+    set(id && range
+      ? { range, id }
+      : null)
   })
 
   useEventListener(() => window, 'scroll', updateRect, { passive: true })

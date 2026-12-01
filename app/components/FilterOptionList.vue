@@ -23,7 +23,9 @@ const search = ref('')
 
 const visibleOptions = computed(() => {
   const term = search.value.trim().toLowerCase()
-  return term ? props.options.filter(option => option.label.toLowerCase().includes(term)) : props.options
+  return term
+    ? props.options.filter(option => option.label.toLowerCase().includes(term))
+    : props.options
 })
 
 const isSelected = (option: FilterOption) => props.selected.includes(option.value)

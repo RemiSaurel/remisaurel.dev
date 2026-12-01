@@ -18,7 +18,9 @@ export function normalizeHex(value: string) {
   if (!HEX.test(text))
     return null
   const digits = text.replace('#', '').toLowerCase()
-  return `#${digits.length === 3 ? [...digits].map(digit => digit + digit).join('') : digits}`
+  return `#${digits.length === 3
+    ? [...digits].map(digit => digit + digit).join('')
+    : digits}`
 }
 
 export function hexToRgb(hex: string): Rgb {
@@ -44,7 +46,13 @@ export function rgbToHsv({ r, g, b }: Rgb): Hsv {
     else
       h = (red - green) / delta + 4
   }
-  return { h: h * 60, s: max ? delta / max : 0, v: max }
+  return {
+    h: h * 60,
+    s: max
+      ? delta / max
+      : 0,
+    v: max,
+  }
 }
 
 export function hsvToRgb({ h, s, v }: Hsv): Rgb {
@@ -52,30 +60,46 @@ export function hsvToRgb({ h, s, v }: Hsv): Rgb {
     const k = (n + h / 60) % 6
     return (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255
   }
-  return { r: channel(5), g: channel(3), b: channel(1) }
+  return {
+    r: channel(5),
+    g: channel(3),
+    b: channel(1),
+  }
 }
 
 // OKLab (Björn Ottosson), through linear sRGB
 
 function toLinear(channel: number) {
   const c = channel / 255
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  return c <= 0.04045
+    ? c / 12.92
+    : ((c + 0.055) / 1.055) ** 2.4
 }
 
 function fromLinear(channel: number) {
-  const c = channel <= 0.0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - 0.055
+  const c = channel <= 0.0031308
+    ? channel * 12.92
+    : 1.055 * channel ** (1 / 2.4) - 0.055
   return c * 255
 }
 
 function rgbToOklch(rgb: Rgb) {
-  const [r, g, b] = [toLinear(rgb.r), toLinear(rgb.g), toLinear(rgb.b)]
+  const [r, g, b] = [
+    toLinear(rgb.r),
+    toLinear(rgb.g),
+    toLinear(rgb.b),
+  ]
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
   const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
   const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
   const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
-  return { l: L, c: Math.hypot(A, B), h: Math.atan2(B, A) }
+  return {
+    l: L,
+    c: Math.hypot(A, B),
+    h: Math.atan2(B, A),
+  }
 }
 
 /** Linear sRGB, possibly out of gamut: the caller decides what to do about it. */
@@ -108,7 +132,11 @@ function oklchToHex(L: number, C: number, H: number) {
     chroma = low
   }
   const [r, g, b] = oklchToLinear(L, chroma, H)
-  return rgbToHex({ r: fromLinear(Math.max(0, r)), g: fromLinear(Math.max(0, g)), b: fromLinear(Math.max(0, b)) })
+  return rgbToHex({
+    r: fromLinear(Math.max(0, r)),
+    g: fromLinear(Math.max(0, g)),
+    b: fromLinear(Math.max(0, b)),
+  })
 }
 
 // The two art backgrounds (#f5f5f5, #0a0a0a) in OKLCH lightness
@@ -130,7 +158,11 @@ export function counterpartColor(hex: string, to: 'light' | 'dark') {
   const { l, c, h } = rgbToOklch(hexToRgb(hex))
   const neutral = c < NEUTRAL_CHROMA
   const lightness = to === 'dark'
-    ? clamp(neutral ? DARK_GROUND + (LIGHT_GROUND - l) * DARK_STRETCH : l + HUE_SHIFT, 0.62, 0.985)
-    : clamp(neutral ? LIGHT_GROUND - (l - DARK_GROUND) / DARK_STRETCH : l - HUE_SHIFT, 0.2, 0.75)
+    ? clamp(neutral
+        ? DARK_GROUND + (LIGHT_GROUND - l) * DARK_STRETCH
+        : l + HUE_SHIFT, 0.62, 0.985)
+    : clamp(neutral
+        ? LIGHT_GROUND - (l - DARK_GROUND) / DARK_STRETCH
+        : l - HUE_SHIFT, 0.2, 0.75)
   return oklchToHex(lightness, c, h)
 }

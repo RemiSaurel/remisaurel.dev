@@ -6,5 +6,7 @@ export function useExplorations() {
   return useAsyncData('explorations', () => queryCollection('explorations')
     .select('path', 'title', 'description', 'date', 'tags', 'status', 'icon')
     .order('date', 'DESC')
-    .all(), { default: () => [] })
+    .all(), {
+    default: () => [],
+  })
 }

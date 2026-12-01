@@ -2,13 +2,17 @@ import presetMini from '@unocss/preset-mini'
 import { defineConfig } from 'unocss'
 
 export default defineConfig({
-  presets: [presetMini()],
+  presets: [
+    presetMini(),
+  ],
   // `hover:` and `group-hover:` only apply to devices that can really hover, so a tap
   // on a touch screen never leaves a row or an arrow stuck in its hovered state.
   postprocess: (util) => {
     if (util.selector.includes(':hover')) {
       const hoverOnly = '@media (hover: hover) and (pointer: fine)'
-      util.parent = util.parent ? `${util.parent} $$ ${hoverOnly}` : hoverOnly
+      util.parent = util.parent
+        ? `${util.parent} $$ ${hoverOnly}`
+        : hoverOnly
     }
   },
   shortcuts: {

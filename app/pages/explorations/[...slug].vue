@@ -3,7 +3,9 @@ const route = useRoute()
 
 const slug = computed(() => {
   const s = route.params.slug
-  return Array.isArray(s) ? s.join('/') : s
+  return Array.isArray(s)
+    ? s.join('/')
+    : s
 })
 
 const { data: found, status } = await useAsyncData(
@@ -12,7 +14,9 @@ const { data: found, status } = await useAsyncData(
 )
 
 // A draft does not exist outside of development
-const page = computed(() => (found.value && (SHOW_DRAFTS || found.value.status !== 'draft') ? found.value : null))
+const page = computed(() => (found.value && (SHOW_DRAFTS || found.value.status !== 'draft')
+  ? found.value
+  : null))
 const body = useTemplateRef<HTMLElement>('body')
 
 const references = computed<Reference[]>(() => page.value?.references ?? [])
@@ -36,8 +40,12 @@ const sentence = computed(() => {
     { text: ' ' },
     { icon: 'lucide:calendar', text: month },
   ]
-  if (tags.value.length)
-    parts.push({ text: ', about ' }, { icon: 'lucide:tag', text: new Intl.ListFormat('en-US', { type: 'conjunction' }).format(tags.value) })
+  if (tags.value.length) {
+    parts.push({ text: ', about ' }, {
+      icon: 'lucide:tag',
+      text: new Intl.ListFormat('en-US', { type: 'conjunction' }).format(tags.value),
+    })
+  }
   parts.push({ text: '.' })
   return parts
 })
@@ -46,7 +54,9 @@ usePageSeo({
   title: () => page.value?.title ?? 'Exploration not found',
   description: () => page.value?.description,
   type: 'article',
-  publishedAt: () => page.value?.date ? new Date(page.value.date).toISOString() : undefined,
+  publishedAt: () => page.value?.date
+    ? new Date(page.value.date).toISOString()
+    : undefined,
   ogPath: page.value ? undefined : '/',
   noindex: !page.value || page.value.status === 'draft',
 })

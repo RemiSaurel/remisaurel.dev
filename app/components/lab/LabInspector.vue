@@ -21,16 +21,37 @@ const {
 } = injectLabEditor()
 
 const FLIPS = [
-  { axis: 'x', key: 'flipX', label: 'Flip horizontal', icon: 'lucide:flip-horizontal-2', kbd: '⇧H' },
-  { axis: 'y', key: 'flipY', label: 'Flip vertical', icon: 'lucide:flip-vertical-2', kbd: '⇧V' },
+  {
+    axis: 'x',
+    key: 'flipX',
+    label: 'Flip horizontal',
+    icon: 'lucide:flip-horizontal-2',
+    kbd: '⇧H',
+  },
+  {
+    axis: 'y',
+    key: 'flipY',
+    label: 'Flip vertical',
+    icon: 'lucide:flip-vertical-2',
+    kbd: '⇧V',
+  },
 ] as const
 
-const layer = computed(() => selectedNode.value && !isGroup(selectedNode.value) ? selectedNode.value : null)
-const group = computed(() => selectedNode.value && isGroup(selectedNode.value) ? selectedNode.value : null)
+const layer = computed(() => selectedNode.value && !isGroup(selectedNode.value)
+  ? selectedNode.value
+  : null)
+const group = computed(() => selectedNode.value && isGroup(selectedNode.value)
+  ? selectedNode.value
+  : null)
 const definition = computed(() => layer.value ? LAYER_TYPES[layer.value.type] : null)
 const inGroup = computed(() => !!entry(selectedNode.value?.id)?.parent)
 
-const params = computed(() => layer.value ? { ...defaultParams(layer.value.type), ...layer.value.params } : {})
+const params = computed(() => layer.value
+  ? {
+      ...defaultParams(layer.value.type),
+      ...layer.value.params,
+    }
+  : {})
 const visibleParams = computed(() => definition.value?.params.filter(param => !param.when || param.when(params.value)) ?? [])
 
 function paramValue(param: ParamDefinition) {
@@ -65,7 +86,9 @@ const opacity = field('opacity')
 const stroke = computed({
   get: () => {
     const node = selectedNodes.value[0]
-    return node ? node.stroke ?? inheritedStroke(node.id) : ART_STROKE.default
+    return node
+      ? node.stroke ?? inheritedStroke(node.id)
+      : ART_STROKE.default
   },
   set: strokeSelected,
 })
@@ -91,8 +114,12 @@ function shuffleSeed() {
 }
 
 // Inside a group, coordinates are relative to the group's center, so they can go negative
-const xRange = computed(() => inGroup.value ? [-ART_WIDTH / 2, ART_WIDTH / 2] : [0, ART_WIDTH])
-const yRange = computed(() => inGroup.value ? [-ART_HEIGHT / 2, ART_HEIGHT / 2] : [0, ART_HEIGHT])
+const xRange = computed(() => inGroup.value
+  ? [-ART_WIDTH / 2, ART_WIDTH / 2]
+  : [0, ART_WIDTH])
+const yRange = computed(() => inGroup.value
+  ? [-ART_HEIGHT / 2, ART_HEIGHT / 2]
+  : [0, ART_HEIGHT])
 </script>
 
 <template>

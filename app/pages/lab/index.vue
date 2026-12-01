@@ -237,17 +237,94 @@ const ARROWS: Record<string, [number, number]> = {
 }
 
 const SHORTCUTS: Shortcut[] = [
-  { keys: ['⌘', 'Z'], label: 'Undo', combos: [{ key: 'z', mod: true, shift: false }], run: undo },
-  { keys: ['⇧', '⌘', 'Z'], label: 'Redo', combos: [{ key: 'z', mod: true, shift: true }, { key: 'y', mod: true }], run: redo },
-  { keys: ['⌘', 'C'], label: 'Copy layers' },
-  { keys: ['⌘', 'V'], label: 'Paste layers' },
-  { keys: ['⌘', 'D'], label: 'Duplicate', combos: [{ key: 'd', mod: true }], needsSelection: true, run: duplicateSelected },
-  { keys: ['⌘', 'G'], label: 'Group', combos: [{ key: 'g', mod: true, shift: false }], needsSelection: true, run: groupSelected },
-  { keys: ['⇧', '⌘', 'G'], label: 'Ungroup', combos: [{ key: 'g', mod: true, shift: true }], needsSelection: true, run: ungroupSelected },
-  { keys: ['⌘', 'A'], label: 'Select all', combos: [{ key: 'a', mod: true }], run: selectAll },
-  { keys: ['⌫'], label: 'Delete', combos: [{ key: 'backspace' }, { key: 'delete' }], needsSelection: true, run: removeSelected },
-  { keys: ['⌘', ']'], label: 'Bring forward', combos: [{ key: ']', mod: true }], needsSelection: true, run: () => shiftSelected(1) },
-  { keys: ['⌘', '['], label: 'Send backward', combos: [{ key: '[', mod: true }], needsSelection: true, run: () => shiftSelected(-1) },
+  {
+    keys: ['⌘', 'Z'],
+    label: 'Undo',
+    combos: [
+      { key: 'z', mod: true, shift: false },
+    ],
+    run: undo,
+  },
+  {
+    keys: ['⇧', '⌘', 'Z'],
+    label: 'Redo',
+    combos: [
+      { key: 'z', mod: true, shift: true },
+      { key: 'y', mod: true },
+    ],
+    run: redo,
+  },
+  {
+    keys: ['⌘', 'C'],
+    label: 'Copy layers',
+  },
+  {
+    keys: ['⌘', 'V'],
+    label: 'Paste layers',
+  },
+  {
+    keys: ['⌘', 'D'],
+    label: 'Duplicate',
+    combos: [
+      { key: 'd', mod: true },
+    ],
+    needsSelection: true,
+    run: duplicateSelected,
+  },
+  {
+    keys: ['⌘', 'G'],
+    label: 'Group',
+    combos: [
+      { key: 'g', mod: true, shift: false },
+    ],
+    needsSelection: true,
+    run: groupSelected,
+  },
+  {
+    keys: ['⇧', '⌘', 'G'],
+    label: 'Ungroup',
+    combos: [
+      { key: 'g', mod: true, shift: true },
+    ],
+    needsSelection: true,
+    run: ungroupSelected,
+  },
+  {
+    keys: ['⌘', 'A'],
+    label: 'Select all',
+    combos: [
+      { key: 'a', mod: true },
+    ],
+    run: selectAll,
+  },
+  {
+    keys: ['⌫'],
+    label: 'Delete',
+    combos: [
+      { key: 'backspace' },
+      { key: 'delete' },
+    ],
+    needsSelection: true,
+    run: removeSelected,
+  },
+  {
+    keys: ['⌘', ']'],
+    label: 'Bring forward',
+    combos: [
+      { key: ']', mod: true },
+    ],
+    needsSelection: true,
+    run: () => shiftSelected(1),
+  },
+  {
+    keys: ['⌘', '['],
+    label: 'Send backward',
+    combos: [
+      { key: '[', mod: true },
+    ],
+    needsSelection: true,
+    run: () => shiftSelected(-1),
+  },
   {
     keys: ['←', '→'],
     label: 'Nudge (⇧ for 10)',
@@ -260,33 +337,73 @@ const SHORTCUTS: Shortcut[] = [
         updateNode(item.node.id, { x: item.node.x + dx * step, y: item.node.y + dy * step })
     },
   },
-  { keys: ['⇧', 'H'], label: 'Flip horizontal', combos: [{ key: 'h', mod: false, shift: true }], needsSelection: true, run: () => flipSelected('x') },
-  { keys: ['⇧', 'V'], label: 'Flip vertical', combos: [{ key: 'v', mod: false, shift: true }], needsSelection: true, run: () => flipSelected('y') },
+  {
+    keys: ['⇧', 'H'],
+    label: 'Flip horizontal',
+    combos: [
+      { key: 'h', mod: false, shift: true },
+    ],
+    needsSelection: true,
+    run: () => flipSelected('x'),
+  },
+  {
+    keys: ['⇧', 'V'],
+    label: 'Flip vertical',
+    combos: [
+      { key: 'v', mod: false, shift: true },
+    ],
+    needsSelection: true,
+    run: () => flipSelected('y'),
+  },
   {
     keys: ['R'],
     label: 'Shuffle seed',
-    combos: [{ key: 'r', mod: false, shift: false }],
+    combos: [
+      { key: 'r', mod: false, shift: false },
+    ],
     needsSelection: true,
     when: () => !!selectedNode.value && !isGroup(selectedNode.value),
     keepDefault: true,
-    run: () => updateNode(selectedNode.value!.id, { seed: Math.floor(Math.random() * 1000) }),
+    run: () => updateNode(selectedNode.value!.id, {
+      seed: Math.floor(Math.random() * 1000),
+    }),
   },
   {
     keys: ['⇧', '⌘', 'H'],
     label: 'Hide or show',
-    combos: [{ key: 'h', mod: true, shift: true }],
+    combos: [
+      { key: 'h', mod: true, shift: true },
+    ],
     needsSelection: true,
     run: () => {
       for (const item of topSelection.value)
         updateNode(item.node.id, { visible: !item.node.visible })
     },
   },
-  { keys: ['⌘', '\\'], label: 'Show or hide panels', combos: [{ key: '\\', mod: true }], when: () => isDesktop.value, run: togglePanels },
-  { keys: ['⇧', 'R'], label: 'Rulers and guides', combos: [{ key: 'r', mod: false, shift: true }], keepDefault: true, run: () => (rulersVisible.value = !rulersVisible.value) },
+  {
+    keys: ['⌘', '\\'],
+    label: 'Show or hide panels',
+    combos: [
+      { key: '\\', mod: true },
+    ],
+    when: () => isDesktop.value,
+    run: togglePanels,
+  },
+  {
+    keys: ['⇧', 'R'],
+    label: 'Rulers and guides',
+    combos: [
+      { key: 'r', mod: false, shift: true },
+    ],
+    keepDefault: true,
+    run: () => (rulersVisible.value = !rulersVisible.value),
+  },
   {
     keys: ['↵'],
     label: 'Select group’s children',
-    combos: [{ key: 'enter' }],
+    combos: [
+      { key: 'enter' },
+    ],
     needsSelection: true,
     when: () => !!selectedNode.value && isGroup(selectedNode.value),
     run: () => {
@@ -298,7 +415,9 @@ const SHORTCUTS: Shortcut[] = [
   {
     keys: ['Esc'],
     label: 'Select parent, then none',
-    combos: [{ key: 'escape' }],
+    combos: [
+      { key: 'escape' },
+    ],
     needsSelection: true,
     keepDefault: true,
     // Step out of a group first, then out of the selection
@@ -330,11 +449,26 @@ useEventListener('keydown', (event: KeyboardEvent) => {
 })
 
 const GESTURES = [
-  { keys: ['⇧'], label: 'Click to add to the selection; drag on one axis' },
-  { keys: ['⌘'], label: 'Click to reach a layer inside a group' },
-  { keys: ['Double'], label: 'Click to enter a group' },
-  { keys: ['⌥'], label: 'Hold to measure distances; drag without snapping' },
-  { keys: ['Ruler'], label: 'Drag out a guide, drop it back to remove (⇧ for tens)' },
+  {
+    keys: ['⇧'],
+    label: 'Click to add to the selection; drag on one axis',
+  },
+  {
+    keys: ['⌘'],
+    label: 'Click to reach a layer inside a group',
+  },
+  {
+    keys: ['Double'],
+    label: 'Click to enter a group',
+  },
+  {
+    keys: ['⌥'],
+    label: 'Hold to measure distances; drag without snapping',
+  },
+  {
+    keys: ['Ruler'],
+    label: 'Drag out a guide, drop it back to remove (⇧ for tens)',
+  },
 ]
 </script>
 

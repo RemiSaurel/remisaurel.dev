@@ -36,9 +36,16 @@ function isFirstOfYear(index: number) {
 // Only the items visible on load get a cascading stagger. Items revealed by scrolling
 // enter as soon as they reach the viewport, otherwise lower ones wait on their index.
 function entrance(index: number, columns: number) {
-  if (prefersReducedMotion.value)
-    return { initial: { opacity: 1, y: 0 }, whileInView: undefined, transition: { duration: 0 } }
-  const delay = index < columns * 2 ? index * 0.05 : (index % columns) * 0.04
+  if (prefersReducedMotion.value) {
+    return {
+      initial: { opacity: 1, y: 0 },
+      whileInView: undefined,
+      transition: { duration: 0 },
+    }
+  }
+  const delay = index < columns * 2
+    ? index * 0.05
+    : (index % columns) * 0.04
   return {
     initial: { opacity: 0, y: 12 },
     whileInView: { opacity: 1, y: 0 },
@@ -51,8 +58,12 @@ function entrance(index: number, columns: number) {
  * the same way publications reveal their text.
  */
 function reveal(index: number) {
-  if (props.instant || prefersReducedMotion.value)
-    return { initial: false as const, transition: { duration: 0 } }
+  if (props.instant || prefersReducedMotion.value) {
+    return {
+      initial: false as const,
+      transition: { duration: 0 },
+    }
+  }
   return {
     initial: { opacity: 0, filter: 'blur(6px)' },
     transition: { duration: 0.35, delay: Math.min(index, 8) * 0.025, ease: EASE_OUT },

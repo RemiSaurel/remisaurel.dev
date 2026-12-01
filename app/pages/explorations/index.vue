@@ -17,13 +17,22 @@ const explorationGroups = computed(() => {
   for (const exploration of explorations.value) {
     if (exploration.status === 'draft')
       continue
-    const date = exploration.date ? new Date(exploration.date) : null
-    const heading = date ? `${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear().toString().slice(2)}` : null
+    const date = exploration.date
+      ? new Date(exploration.date)
+      : null
+    const heading = date
+      ? `${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear().toString().slice(2)}`
+      : null
     const last = groups.at(-1)
-    if (last && last.heading === heading && last.heading !== 'Soon')
+    if (last && last.heading === heading && last.heading !== 'Soon') {
       last.items.push(exploration)
-    else
-      groups.push({ heading, items: [exploration] })
+    }
+    else {
+      groups.push({
+        heading,
+        items: [exploration],
+      })
+    }
   }
   return groups
 })

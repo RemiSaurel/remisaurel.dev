@@ -34,8 +34,12 @@ const particles = ref<Particle[]>([])
  */
 function spawnParticles(progress: number, triggered: boolean, target: HTMLElement) {
   const edgeRadius = Math.max(target.offsetWidth, target.offsetHeight) / 2
-  const count = triggered ? 14 : Math.round(3 + progress * 5)
-  const spread = triggered ? 40 : 14 + progress * 16
+  const count = triggered
+    ? 14
+    : Math.round(3 + progress * 5)
+  const spread = triggered
+    ? 40
+    : 14 + progress * 16
   const created = Array.from({ length: count }, () => {
     const angle = Math.random() * Math.PI * 2
     const dirX = Math.cos(angle)
@@ -43,7 +47,9 @@ function spawnParticles(progress: number, triggered: boolean, target: HTMLElemen
     const distance = edgeRadius + spread * (0.5 + Math.random() * 0.7)
     return {
       id: particleSeq++,
-      size: triggered ? 7 + Math.random() * 4 : 5 + Math.random() * 3,
+      size: triggered
+        ? 7 + Math.random() * 4
+        : 5 + Math.random() * 3,
       // Start right at the photo's edge (not its center) so the dot never has to
       // travel across the portrait before becoming visible.
       sx: dirX * edgeRadius,
@@ -71,18 +77,34 @@ function handlePhotoClick(event: MouseEvent) {
 
   // Each tap gets heavier as the streak builds, then an opening cue hints at
   // what's about to open.
-  if (triggered)
+  if (triggered) {
     play('open', { emphasis: 'strong' })
-  else
-    play('tap', { emphasis: progress < 0.4 ? 'subtle' : progress < 0.8 ? 'normal' : 'strong' })
+  }
+  else {
+    play('tap', {
+      emphasis: progress < 0.4
+        ? 'subtle'
+        : progress < 0.8
+          ? 'normal'
+          : 'strong',
+    })
+  }
 
   if (!prefersReducedMotion.value) {
     const amplitude = 1.5 + progress * 2.5
     animate(target, {
       rotate: triggered
-        ? [0, -amplitude, amplitude, -amplitude / 2, 0]
+        ? [
+            0,
+            -amplitude,
+            amplitude,
+            -amplitude / 2,
+            0,
+          ]
         : [0, -amplitude, amplitude, 0],
-      scale: triggered ? [1, 0.98, 1.015, 1] : [1, 0.99, 1.005, 1],
+      scale: triggered
+        ? [1, 0.98, 1.015, 1]
+        : [1, 0.99, 1.005, 1],
     }, {
       duration: triggered ? 0.4 : 0.2,
       ease: [0.34, 1.56, 0.64, 1],

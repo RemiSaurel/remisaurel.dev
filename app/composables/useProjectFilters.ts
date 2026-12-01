@@ -30,7 +30,13 @@ export function useProjectFilters(projects: MaybeRefOrGetter<Project[]>) {
           .filter(key => techCounts.has(key))
           .map((key) => {
             const tech: Tech = TECHS[key]
-            return { value: key, label: tech.name, icon: tech.icon, iconColor: tech.color, count: techCounts.get(key) }
+            return {
+              value: key,
+              label: tech.name,
+              icon: tech.icon,
+              iconColor: tech.color,
+              count: techCounts.get(key),
+            }
           }),
       },
       {
@@ -39,9 +45,15 @@ export function useProjectFilters(projects: MaybeRefOrGetter<Project[]>) {
         icon: 'lucide:calendar',
         multiple: true,
         plural: 'years',
-        options: [...yearCounts.keys()]
+        options: [
+          ...yearCounts.keys(),
+        ]
           .sort((a, b) => Number(b) - Number(a))
-          .map(year => ({ value: year, label: String(year), count: yearCounts.get(year) })),
+          .map(year => ({
+            value: year,
+            label: String(year),
+            count: yearCounts.get(year),
+          })),
       },
       {
         key: 'website',

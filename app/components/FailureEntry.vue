@@ -24,9 +24,18 @@ const noteAngle = computed(() => NOTE_ANGLES[props.index % NOTE_ANGLES.length])
 const baseDelay = computed(() => Math.min(props.index, 2) * 0.12)
 
 function ink(from: Record<string, unknown>, to: Record<string, unknown>, delay: number, duration = 0.35) {
-  if (prefersReducedMotion.value)
-    return { initial: to, whileInView: to, transition: { duration: 0 } }
-  return { initial: from, whileInView: to, transition: { duration, delay: baseDelay.value + delay, ease: EASE_OUT } }
+  if (prefersReducedMotion.value) {
+    return {
+      initial: to,
+      whileInView: to,
+      transition: { duration: 0 },
+    }
+  }
+  return {
+    initial: from,
+    whileInView: to,
+    transition: { duration, delay: baseDelay.value + delay, ease: EASE_OUT },
+  }
 }
 </script>
 

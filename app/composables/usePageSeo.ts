@@ -27,12 +27,16 @@ export function usePageSeo(options: PageSeoOptions = {}) {
   const description = options.description ?? page?.description
 
   const url = computed(() => {
-    const path = route.path === '/' ? '/' : route.path.replace(/\/$/, '')
+    const path = route.path === '/'
+      ? '/'
+      : route.path.replace(/\/$/, '')
     return `${siteUrl}${path}`
   })
   const cardTitle = computed(() => {
     const pageTitle = toValue(title)
-    return pageTitle ? `${pageTitle} · ${SITE_NAME}` : SITE_NAME
+    return pageTitle
+      ? `${pageTitle} · ${SITE_NAME}`
+      : SITE_NAME
   })
   const isArticle = options.type === 'article'
 
@@ -56,6 +60,8 @@ export function usePageSeo(options: PageSeoOptions = {}) {
   })
 
   useHead({
-    link: [{ rel: 'canonical', href: url }],
+    link: [
+      { rel: 'canonical', href: url },
+    ],
   })
 }

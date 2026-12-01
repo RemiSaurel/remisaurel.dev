@@ -70,20 +70,105 @@ const INK = {
 export function simulatedCell(): SimulatedStep[] {
   const membrane: Ellipse = { cx: 320, cy: 200, rx: 235, ry: 150 }
   const nucleus: Ellipse = { cx: 275, cy: 185, rx: 62, ry: 56 }
-  const mitochondria: Ellipse = { cx: 440, cy: 245, rx: 38, ry: 17, tilt: -0.5 }
+  const mitochondria: Ellipse = {
+    cx: 440,
+    cy: 245,
+    rx: 38,
+    ry: 17,
+    tilt: -0.5,
+  }
 
   return [
-    { pause: 500, act: { type: 'stroke', color: INK.black, size: 4, path: ellipsePath(membrane, 1500) } },
-    { pause: 900, act: { type: 'stroke', color: INK.blue, size: 6, path: ellipsePath(nucleus, 900, 2) } },
+    {
+      pause: 500,
+      act: {
+        type: 'stroke',
+        color: INK.black,
+        size: 4,
+        path: ellipsePath(membrane, 1500),
+      },
+    },
+    {
+      pause: 900,
+      act: {
+        type: 'stroke',
+        color: INK.blue,
+        size: 6,
+        path: ellipsePath(nucleus, 900, 2),
+      },
+    },
     // A line through the cell that the learner does not like
-    { pause: 1100, act: { type: 'stroke', color: INK.red, size: 4, path: ellipsePath({ cx: 380, cy: 120, rx: 60, ry: 6, tilt: 0.3 }, 500, 5) } },
-    { pause: 700, act: { type: 'undo' } },
-    { pause: 1200, act: { type: 'stroke', color: INK.orange, size: 6, path: ellipsePath(mitochondria, 700, 1.5) } },
-    { pause: 1400, act: { type: 'label', x: 205, y: 125, text: 'nucleus', color: INK.blue, size: { w: 140, h: 120 } } },
-    { pause: 800, act: { type: 'label', x: 405, y: 215, text: 'mitocondria', color: INK.orange, size: { w: 80, h: 60 } } },
-    { pause: 900, act: { type: 'label', x: 90, y: 330, text: 'membrane', color: INK.black } },
-    { pause: 1500, act: { type: 'check' } },
-    { pause: 1600, act: { type: 'rename', from: 'mitocondria', to: 'mitochondria' } },
-    { pause: 900, act: { type: 'check' } },
+    {
+      pause: 1100,
+      act: {
+        type: 'stroke',
+        color: INK.red,
+        size: 4,
+        path: ellipsePath({
+          cx: 380,
+          cy: 120,
+          rx: 60,
+          ry: 6,
+          tilt: 0.3,
+        }, 500, 5),
+      },
+    },
+    {
+      pause: 700,
+      act: { type: 'undo' },
+    },
+    {
+      pause: 1200,
+      act: {
+        type: 'stroke',
+        color: INK.orange,
+        size: 6,
+        path: ellipsePath(mitochondria, 700, 1.5),
+      },
+    },
+    {
+      pause: 1400,
+      act: {
+        type: 'label',
+        x: 205,
+        y: 125,
+        text: 'nucleus',
+        color: INK.blue,
+        size: { w: 140, h: 120 },
+      },
+    },
+    {
+      pause: 800,
+      act: {
+        type: 'label',
+        x: 405,
+        y: 215,
+        text: 'mitocondria',
+        color: INK.orange,
+        size: { w: 80, h: 60 },
+      },
+    },
+    {
+      pause: 900,
+      act: {
+        type: 'label',
+        x: 90,
+        y: 330,
+        text: 'membrane',
+        color: INK.black,
+      },
+    },
+    {
+      pause: 1500,
+      act: { type: 'check' },
+    },
+    {
+      pause: 1600,
+      act: { type: 'rename', from: 'mitocondria', to: 'mitochondria' },
+    },
+    {
+      pause: 900,
+      act: { type: 'check' },
+    },
   ]
 }

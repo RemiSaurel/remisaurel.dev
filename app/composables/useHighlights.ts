@@ -32,7 +32,9 @@ function offsetOf(index: TextIndex, container: Node, offset: number) {
     return next ? next.start : index.text.length
   }
   const found = index.nodes.find(({ node }) => node === container)
-  return found ? found.start + offset : null
+  return found
+    ? found.start + offset
+    : null
 }
 
 function rangeFor(index: TextIndex, start: number, end: number) {
@@ -40,7 +42,9 @@ function rangeFor(index: TextIndex, start: number, end: number) {
     const found = index.nodes.find(({ node, start: s }) => isEnd
       ? position > s && position <= s + node.length
       : position >= s && position < s + node.length)
-    return found ? { node: found.node, offset: position - found.start } : null
+    return found
+      ? { node: found.node, offset: position - found.start }
+      : null
   }
   const from = locate(start, false)
   const to = locate(end, true)
@@ -105,8 +109,12 @@ export function useHighlights(root: MaybeRefOrGetter<HTMLElement | null>, storag
     const byColor = new Map<string, Range[]>()
     for (const quote of quotes.value) {
       const range = ranges.get(quote.id)
-      if (range)
-        byColor.set(quote.color, [...(byColor.get(quote.color) ?? []), range])
+      if (range) {
+        byColor.set(quote.color, [
+          ...(byColor.get(quote.color) ?? []),
+          range,
+        ])
+      }
     }
     const rules: string[] = []
     for (const [color, group] of byColor) {
@@ -153,7 +161,9 @@ export function useHighlights(root: MaybeRefOrGetter<HTMLElement | null>, storag
     const index = indexText(el)
     const start = offsetOf(index, selection.startContainer, selection.startOffset)
     const end = offsetOf(index, selection.endContainer, selection.endOffset)
-    const span = start !== null && end !== null ? trimSpan(index.text, { start, end }) : null
+    const span = start !== null && end !== null
+      ? trimSpan(index.text, { start, end })
+      : null
     if (!span)
       return
     quotes.value = addHighlight(index.text, quotes.value, span, crypto.randomUUID(), color)
@@ -199,7 +209,10 @@ export function useHighlights(root: MaybeRefOrGetter<HTMLElement | null>, storag
   }
 
   watch(
-    [() => toValue(root), () => toValue(storageKey)],
+    [
+      () => toValue(root),
+      () => toValue(storageKey),
+    ],
     ([el]) => {
       if (!el || !import.meta.client)
         return

@@ -52,7 +52,9 @@ async function measure() {
   // The first line of the words, and the first piece of the block they are in: what the note is placed against
   const range = document.createRange()
   range.selectNodeContents(words)
-  const first = [...range.getClientRects()].find(box => box.width > 0)
+  const first = [
+    ...range.getClientRects(),
+  ].find(box => box.width > 0)
   const base = el.getClientRects()[0]
   if (!first || !base) {
     place.value = null
@@ -62,10 +64,17 @@ async function measure() {
 
   // The arrow ends on the underline and runs level, in the space under the line, where it crosses no word
   const left = props.side === 'left'
-  const tip = { x: left ? first.left - 3 : first.right + 3, y: first.bottom }
+  const tip = {
+    x: left
+      ? first.left - 3
+      : first.right + 3,
+    y: first.bottom,
+  }
   const top = first.bottom + 3 - note.offsetHeight / 2 - base.top
   const edge = column.getBoundingClientRect()
-  const x = left ? edge.left - 40 - note.offsetWidth : edge.right + 40
+  const x = left
+    ? edge.left - 40 - note.offsetWidth
+    : edge.right + 40
   place.value = { left: `${x - base.left}px`, top: `${top}px` }
   await nextTick()
 
@@ -83,7 +92,12 @@ async function measure() {
 
   const letters = lineOf()
   const relative = (point: { x: number, y: number }) => ({ x: point.x - base.left, y: point.y - base.top })
-  arrow.value = arrowBetween(relative({ x: left ? letters.right + GAP : letters.left - GAP, y: tip.y }), relative(tip), { bend: -0.03, maxBend: 4 })
+  arrow.value = arrowBetween(relative({
+    x: left
+      ? letters.right + GAP
+      : letters.left - GAP,
+    y: tip.y,
+  }), relative(tip), { bend: -0.03, maxBend: 4 })
 }
 
 // The text wraps, the window changes, a font arrives: the note and the arrow are placed again

@@ -26,7 +26,13 @@ const tally = computed(() => {
     const width = lastGroupSize === 5
       ? Math.ceil(count / 5) * TALLY_GROUP_WIDTH - 6
       : Math.floor(count / 5) * TALLY_GROUP_WIDTH + lastGroupSize * 7 + 2
-    return { type, label: TYPE_LABELS[type], count, marks, width: Math.max(width, 0) }
+    return {
+      type,
+      label: TYPE_LABELS[type],
+      count,
+      marks,
+      width: Math.max(width, 0),
+    }
   })
 })
 </script>

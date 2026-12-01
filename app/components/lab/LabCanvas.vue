@@ -139,7 +139,9 @@ function isShown(item: NodeEntry) {
 }
 
 /** Drawn leaves, topmost first: what a click can land on. */
-const leaves = computed(() => [...entries.value.values()]
+const leaves = computed(() => [
+  ...entries.value.values(),
+]
   .filter(item => !isGroup(item.node) && isShown(item))
   .sort((a, b) => b.order - a.order))
 
@@ -172,7 +174,9 @@ function resolveTarget(leaf: NodeEntry, deep: boolean) {
   const chain = [...leaf.ancestors, leaf.node]
   const context = entry(primaryId.value)?.parent?.id ?? null
   const level = chain.findIndex(node => (entry(node.id)?.parent?.id ?? null) === context)
-  return chain[level === -1 ? 0 : level]!.id
+  return chain[level === -1
+    ? 0
+    : level]!.id
 }
 
 function outline(id: string): Point[] | null {
@@ -194,15 +198,25 @@ function polygon(points: Point[]) {
 
 const selectionOutlines = computed(() => selectedIds.value
   .filter(id => entry(id) && isShown(entry(id)!))
-  .map(id => ({ id, points: outline(id) }))
+  .map(id => ({
+    id,
+    points: outline(id),
+  }))
   .filter((item): item is { id: string, points: Point[] } => !!item.points))
 
 function frameBounds(id: string): Bounds | null {
   const points = outline(id)
-  return points ? boundsOf(points) : null
+  return points
+    ? boundsOf(points)
+    : null
 }
 
-const FRAME_BOUNDS: Bounds = { minX: 0, minY: 0, maxX: ART_WIDTH, maxY: ART_HEIGHT }
+const FRAME_BOUNDS: Bounds = {
+  minX: 0,
+  minY: 0,
+  maxX: ART_WIDTH,
+  maxY: ART_HEIGHT,
+}
 
 /** The whole selection as one box, in frame units: what the rulers and ⌥ measure. */
 const selectionBounds = computed(() => unionBounds(selectionOutlines.value.map(item => boundsOf(item.points))))
@@ -231,8 +245,15 @@ function snapTargets(moving: Set<string>) {
   }
   if (rulersVisible.value) {
     for (const guide of guides.value) {
-      const target = { value: guide.value, from: -Infinity, to: Infinity, guideId: guide.id }
-      ;(guide.axis === 'x' ? x : y).push(target)
+      const target = {
+        value: guide.value,
+        from: -Infinity,
+        to: Infinity,
+        guideId: guide.id,
+      }
+      ;(guide.axis === 'x'
+        ? x
+        : y).push(target)
     }
   }
   return { x, y }
@@ -243,7 +264,9 @@ const hoverOutline = computed(() => {
   if (!id || selectedIds.value.includes(id) || drag.value)
     return null
   const item = entry(id)
-  return item && isShown(item) ? outline(id) : null
+  return item && isShown(item)
+    ? outline(id)
+    : null
 })
 
 const handles = computed(() => {
@@ -261,7 +284,12 @@ const handles = computed(() => {
   const length = Math.hypot(ux, uy) || 1
   const offset = ROTATE_OFFSET_PX * unit.value
   const rotateHandle: Point = [topCenter[0] + ux / length * offset, topCenter[1] + uy / length * offset]
-  return { corners, topCenter, rotateHandle, rotation }
+  return {
+    corners,
+    topCenter,
+    rotateHandle,
+    rotation,
+  }
 })
 
 const marquee = computed(() => {
@@ -285,8 +313,12 @@ useEventListener('blur', () => (altHeld.value = false))
 
 const measureTarget = computed(() => {
   const id = hoveredId.value
-  if (id && !selectedIds.value.includes(id))
-    return { id, bounds: frameBounds(id) }
+  if (id && !selectedIds.value.includes(id)) {
+    return {
+      id,
+      bounds: frameBounds(id),
+    }
+  }
   return { id: null, bounds: FRAME_BOUNDS }
 })
 
@@ -295,8 +327,16 @@ const measurement = computed(() => {
   const target = measureTarget.value.bounds
   if (!altHeld.value || drag.value || !bounds || !target)
     return null
-  const segments = measureBetween(bounds, target).map(item => ({ ...item, label: formatDistance(item.to - item.from) }))
-  return { segments, outline: measureTarget.value.id ? outline(measureTarget.value.id) : null }
+  const segments = measureBetween(bounds, target).map(item => ({
+    ...item,
+    label: formatDistance(item.to - item.from),
+  }))
+  return {
+    segments,
+    outline: measureTarget.value.id
+      ? outline(measureTarget.value.id)
+      : null,
+  }
 })
 
 function formatDistance(value: number) {
@@ -306,14 +346,26 @@ function formatDistance(value: number) {
 /** Segment endpoints, for the SVG line. */
 function segmentPoints(item: Measure) {
   return item.axis === 'x'
-    ? { x1: item.from, x2: item.to, y1: item.at, y2: item.at }
-    : { x1: item.at, x2: item.at, y1: item.from, y2: item.to }
+    ? {
+        x1: item.from,
+        x2: item.to,
+        y1: item.at,
+        y2: item.at,
+      }
+    : {
+        x1: item.at,
+        x2: item.at,
+        y1: item.from,
+        y2: item.to,
+      }
 }
 
 /** Where a segment's label sits, in screen pixels inside the frame. */
 function labelPosition(item: Measure) {
   const middle = (item.from + item.to) / 2
-  const [fx, fy] = item.axis === 'x' ? [middle, item.at] : [item.at, middle]
+  const [fx, fy] = item.axis === 'x'
+    ? [middle, item.at]
+    : [item.at, middle]
   return { left: `${fx * ppu.value}px`, top: `${fy * ppu.value}px` }
 }
 
@@ -322,7 +374,9 @@ function snapMarks(line: SnapLine) {
   const size = MARK_PX * unit.value
   let d = ''
   for (const mark of new Set(line.marks.map(value => Math.round(value * 100) / 100))) {
-    const [x, y] = line.axis === 'x' ? [line.value, mark] : [mark, line.value]
+    const [x, y] = line.axis === 'x'
+      ? [line.value, mark]
+      : [mark, line.value]
     d += `M${x - size} ${y - size}L${x + size} ${y + size}M${x - size} ${y + size}L${x + size} ${y - size}`
   }
   return d
@@ -340,7 +394,12 @@ const rulerLayout = computed(() => ({
 
 const rulerSelection = computed(() => {
   const bounds = selectionBounds.value
-  return bounds ? { x: [bounds.minX, bounds.maxX] as [number, number], y: [bounds.minY, bounds.maxY] as [number, number] } : null
+  return bounds
+    ? {
+        x: [bounds.minX, bounds.maxX] as [number, number],
+        y: [bounds.minY, bounds.maxY] as [number, number],
+      }
+    : null
 })
 
 interface GuideDrag { id: string, axis: Guide['axis'] }
@@ -404,7 +463,9 @@ function onGuidePointerMove(event: PointerEvent) {
   const value = guideValue(event, current.axis)
   moveGuide(current.id, value)
   guideRemoving.value = overOwnRuler(event, current.axis)
-  showHud(event, guideRemoving.value ? 'Remove guide' : `${current.axis.toUpperCase()} ${value}`)
+  showHud(event, guideRemoving.value
+    ? 'Remove guide'
+    : `${current.axis.toUpperCase()} ${value}`)
 }
 
 function onGuidePointerUp(event: PointerEvent) {
@@ -444,7 +505,13 @@ function originInFrame(id: string): Point {
 function moveTargets(): MoveTarget[] {
   return topSelection.value.map((item) => {
     const parent = worlds.value.get(item.node.id)!.parent
-    return { id: item.node.id, startX: item.node.x, startY: item.node.y, toLocal: invert(parent), toFrame: parent }
+    return {
+      id: item.node.id,
+      startX: item.node.x,
+      startY: item.node.y,
+      toLocal: invert(parent),
+      toFrame: parent,
+    }
   })
 }
 
@@ -458,15 +525,38 @@ function onPointerDown(event: PointerEvent) {
   if (handle && node) {
     const center = originInFrame(node.id)
     // Under a mirrored group, the node's angle runs the other way from the pointer's
-    const direction = isMirrored(worlds.value.get(node.id)!.parent) ? -1 : 1
+    const direction = isMirrored(worlds.value.get(node.id)!.parent)
+      ? -1
+      : 1
     drag.value = handle === 'rotate'
-      ? { mode: 'rotate', id: node.id, center, startAngle: Math.atan2(point[1] - center[1], point[0] - center[0]), startRotation: node.rotation, direction }
-      : { mode: 'scale', id: node.id, center, startDistance: Math.max(Math.hypot(point[0] - center[0], point[1] - center[1]), 0.001), startScale: node.scale }
+      ? {
+          mode: 'rotate',
+          id: node.id,
+          center,
+          startAngle: Math.atan2(point[1] - center[1], point[0] - center[0]),
+          startRotation: node.rotation,
+          direction,
+        }
+      : {
+          mode: 'scale',
+          id: node.id,
+          center,
+          startDistance: Math.max(Math.hypot(point[0] - center[0], point[1] - center[1]), 0.001),
+          startScale: node.scale,
+        }
   }
   else {
     const leaf = leafAt(point)
     if (!leaf) {
-      drag.value = { mode: 'marquee', start: point, current: point, additive: event.shiftKey, initial: event.shiftKey ? selectedIds.value : [] }
+      drag.value = {
+        mode: 'marquee',
+        start: point,
+        current: point,
+        additive: event.shiftKey,
+        initial: event.shiftKey
+          ? selectedIds.value
+          : [],
+      }
     }
     else {
       const id = resolveTarget(leaf, event.metaKey || event.ctrlKey)
@@ -478,7 +568,14 @@ function onPointerDown(event: PointerEvent) {
       const targets = moveTargets()
       const moving = new Set(targets.map(target => target.id))
       const bounds = unionBounds(targets.map(target => frameBounds(target.id)).filter((item): item is Bounds => !!item))
-      drag.value = { mode: 'move', start: point, targets, moved: false, bounds, snaps: snapTargets(moving) }
+      drag.value = {
+        mode: 'move',
+        start: point,
+        targets,
+        moved: false,
+        bounds,
+        snaps: snapTargets(moving),
+      }
     }
   }
 
@@ -504,8 +601,16 @@ function onPointerMove(event: PointerEvent) {
     // Hover: highlight what a click would pick, and say so with the cursor
     const handle = (event.target as Element).closest<SVGElement>('[data-handle]')?.dataset.handle
     const leaf = leafAt(point)
-    hoveredId.value = leaf ? resolveTarget(leaf, event.metaKey || event.ctrlKey) : null
-    hoverCursor.value = handle === 'rotate' ? 'grab' : handle === 'nw' || handle === 'se' ? 'nwse-resize' : handle ? 'nesw-resize' : leaf ? 'move' : 'default'
+    hoveredId.value = leaf
+      ? resolveTarget(leaf, event.metaKey || event.ctrlKey)
+      : null
+    hoverCursor.value = handle === 'rotate'
+      ? 'grab'
+      : handle === 'nw' || handle === 'se'
+        ? 'nwse-resize'
+        : handle
+          ? 'nesw-resize'
+          : leaf ? 'move' : 'default'
     return
   }
 
@@ -514,7 +619,9 @@ function onPointerMove(event: PointerEvent) {
     const box = marquee.value!
     // Marquee picks nodes at the root, the level you see before entering a group
     const hits = composition.value.layers.filter((node) => {
-      const points = node.visible ? outline(node.id) : null
+      const points = node.visible
+        ? outline(node.id)
+        : null
       if (!points)
         return false
       const xs = points.map(([x]) => x)
@@ -522,7 +629,12 @@ function onPointerMove(event: PointerEvent) {
       return Math.max(...xs) >= box.x && Math.min(...xs) <= box.x + box.width && Math.max(...ys) >= box.y && Math.min(...ys) <= box.y + box.height
     }).map(node => node.id)
     // Only touch the selection when the hits change: every selection-derived view re-renders otherwise
-    const next = [...new Set([...current.initial, ...hits])]
+    const next = [
+      ...new Set([
+        ...current.initial,
+        ...hits,
+      ]),
+    ]
     const now = selectedIds.value
     if (next.length !== now.length || next.some((id, i) => id !== now[i]))
       selectMany(next)
@@ -537,7 +649,11 @@ function onPointerMove(event: PointerEvent) {
       return
     current.moved = true
     // ⇧ locks the drag to one axis, which then neither moves nor snaps
-    const lock = event.shiftKey ? (Math.abs(dx) > Math.abs(dy) ? 'y' : 'x') : null
+    const lock = event.shiftKey
+      ? (Math.abs(dx) > Math.abs(dy)
+          ? 'y'
+          : 'x')
+      : null
     if (lock === 'y')
       dy = 0
     if (lock === 'x')
@@ -551,14 +667,21 @@ function onPointerMove(event: PointerEvent) {
       // Magnetic edges: the selection's sides and middle pull onto anything within a few pixels
       const threshold = SNAP_PX * unit.value
       const moved = offsetBounds(current.bounds, dx, dy)
-      const offsetX = lock === 'x' ? null : snapOffset(moved, 'x', current.snaps.x, threshold)
-      const offsetY = lock === 'y' ? null : snapOffset(moved, 'y', current.snaps.y, threshold)
+      const offsetX = lock === 'x'
+        ? null
+        : snapOffset(moved, 'x', current.snaps.x, threshold)
+      const offsetY = lock === 'y'
+        ? null
+        : snapOffset(moved, 'y', current.snaps.y, threshold)
       dx += offsetX ?? 0
       dy += offsetY ?? 0
       snappedX = offsetX !== null
       snappedY = offsetY !== null
       const placed = offsetBounds(current.bounds, dx, dy)
-      for (const [axis, offset] of [['x', offsetX], ['y', offsetY]] as const) {
+      for (const [axis, offset] of [
+        ['x', offsetX],
+        ['y', offsetY],
+      ] as const) {
         if (offset === null)
           continue
         const found = alignments(placed, axis, current.snaps[axis])
@@ -575,7 +698,10 @@ function onPointerMove(event: PointerEvent) {
     for (const target of current.targets) {
       // The frame delta, expressed in the node's own parent space
       const [lx, ly] = applyVector(target.toLocal, [dx, dy])
-      updateNode(target.id, { x: roundX(target.startX + lx), y: roundY(target.startY + ly) })
+      updateNode(target.id, {
+        x: roundX(target.startX + lx),
+        y: roundY(target.startY + ly),
+      })
     }
     // The selection's top-left corner, like the rulers: the position you'd type in a design tool
     if (current.bounds)
@@ -604,7 +730,9 @@ function onPointerMove(event: PointerEvent) {
 
   const distance = Math.hypot(point[0] - current.center[0], point[1] - current.center[1])
   let scale = current.startScale * distance / current.startDistance
-  scale = event.shiftKey ? Math.round(scale * 4) / 4 : Math.round(scale * 100) / 100
+  scale = event.shiftKey
+    ? Math.round(scale * 4) / 4
+    : Math.round(scale * 100) / 100
   scale = Math.min(10, Math.max(0.05, scale))
   updateNode(current.id, { scale })
   showHud(event, `${Math.round(scale * 100)}%`)
@@ -665,7 +793,9 @@ const rootCursor = computed(() => {
     return undefined
   if (guideRemoving.value)
     return 'default'
-  return current.axis === 'x' ? 'ew-resize' : 'ns-resize'
+  return current.axis === 'x'
+    ? 'ew-resize'
+    : 'ns-resize'
 })
 
 const CORNER_HANDLES = ['nw', 'ne', 'se', 'sw'] as const

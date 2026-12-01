@@ -5,8 +5,11 @@ import type { RouterConfig } from '@nuxt/schema'
 // once, before the new page enters; only hash links keep the smooth scroll.
 export default <RouterConfig>{
   scrollBehavior(to, from, savedPosition) {
-    if (to.path === from.path)
-      return to.hash ? { el: to.hash, behavior: 'smooth' } : false
+    if (to.path === from.path) {
+      return to.hash
+        ? { el: to.hash, behavior: 'smooth' }
+        : false
+    }
     if (savedPosition)
       return { ...savedPosition, behavior: 'instant' }
     if (to.hash)

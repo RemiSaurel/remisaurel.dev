@@ -16,54 +16,172 @@ const BUILDERS: Record<CompositionName, (seed: number, turn: number) => ArtCompo
   signal: () => ({
     grid: true,
     layers: [
-      createLayer({ type: 'wave', params: { echoes: 12, echoGap: 5, amplitude: 24, frequency: 1.5, phaseShift: 0.04 } }),
-      createLayer({ type: 'dots', name: 'Field', opacity: 0.5, params: { cols: 36, rows: 16, gap: 11, size: 0.8, falloff: 'none' } }),
+      createLayer({
+        type: 'wave',
+        params: {
+          echoes: 12,
+          echoGap: 5,
+          amplitude: 24,
+          frequency: 1.5,
+          phaseShift: 0.04,
+        },
+      }),
+      createLayer({
+        type: 'dots',
+        name: 'Field',
+        opacity: 0.5,
+        params: {
+          cols: 36,
+          rows: 16,
+          gap: 11,
+          size: 0.8,
+          falloff: 'none',
+        },
+      }),
     ],
   }),
   agents: seed => ({
     grid: true,
-    layers: [createLayer({ type: 'orbits', seed })],
+    layers: [
+      createLayer({ type: 'orbits', seed }),
+    ],
   }),
   rays: (seed, turn) => ({
     grid: true,
     layers: [
-      createLayer({ type: 'rays', seed, rotation: turn, params: { count: 72, inner: 26, outer: 92, profile: 'random', tips: true } }),
-      createLayer({ type: 'rings', opacity: 0.4, params: { count: 3, inner: 12, outer: 24, alternate: true } }),
+      createLayer({
+        type: 'rays',
+        seed,
+        rotation: turn,
+        params: {
+          count: 72,
+          inner: 26,
+          outer: 92,
+          profile: 'random',
+          tips: true,
+        },
+      }),
+      createLayer({
+        type: 'rings',
+        opacity: 0.4,
+        params: {
+          count: 3,
+          inner: 12,
+          outer: 24,
+          alternate: true,
+        },
+      }),
     ],
   }),
   matrix: () => ({
     grid: true,
     layers: [
-      createLayer({ type: 'dots', params: { cols: 22, rows: 11, gap: 14, size: 3.4, falloff: 'radial', threshold: 0.12 } }),
-      createLayer({ type: 'rings', opacity: 0.5, params: { count: 5, inner: 20, outer: 100, arc: 180, fade: true } }),
+      createLayer({
+        type: 'dots',
+        params: {
+          cols: 22,
+          rows: 11,
+          gap: 14,
+          size: 3.4,
+          falloff: 'radial',
+          threshold: 0.12,
+        },
+      }),
+      createLayer({
+        type: 'rings',
+        opacity: 0.5,
+        params: {
+          count: 5,
+          inner: 20,
+          outer: 100,
+          arc: 180,
+          fade: true,
+        },
+      }),
     ],
   }),
   decay: seed => ({
     grid: true,
     layers: [
-      createLayer({ type: 'wave', seed, params: { form: 'decay', echoes: 8, echoGap: 6, amplitude: 52, frequency: 3, phaseShift: 0.05, width: 300 } }),
-      createLayer({ type: 'shape', name: 'Baseline', opacity: 0.3, params: { form: 'line', size: 340, dashed: true } }),
+      createLayer({
+        type: 'wave',
+        seed,
+        params: {
+          form: 'decay',
+          echoes: 8,
+          echoGap: 6,
+          amplitude: 52,
+          frequency: 3,
+          phaseShift: 0.05,
+          width: 300,
+        },
+      }),
+      createLayer({
+        type: 'shape',
+        name: 'Baseline',
+        opacity: 0.3,
+        params: { form: 'line', size: 340, dashed: true },
+      }),
     ],
   }),
   retention: seed => ({
     grid: true,
     layers: [
       createLayer({ type: 'retention', seed }),
-      createLayer({ type: 'shape', name: 'Baseline', opacity: 0.2, params: { form: 'line', size: 320, dashed: true } }),
+      createLayer({
+        type: 'shape',
+        name: 'Baseline',
+        opacity: 0.2,
+        params: { form: 'line', size: 320, dashed: true },
+      }),
     ],
   }),
   lines: seed => ({
     grid: true,
     layers: [
-      createLayer({ type: 'lines', seed, params: { count: 56, width: 320, length: 130, profile: LINE_PROFILES[seed % LINE_PROFILES.length]!, fade: true } }),
-      createLayer({ type: 'dots', y: 168, opacity: 0.5, params: { cols: 32, rows: 1, gap: 10, size: 0.9, falloff: 'none' } }),
+      createLayer({
+        type: 'lines',
+        seed,
+        params: {
+          count: 56,
+          width: 320,
+          length: 130,
+          profile: LINE_PROFILES[seed % LINE_PROFILES.length]!,
+          fade: true,
+        },
+      }),
+      createLayer({
+        type: 'dots',
+        y: 168,
+        opacity: 0.5,
+        params: {
+          cols: 32,
+          rows: 1,
+          gap: 10,
+          size: 0.9,
+          falloff: 'none',
+        },
+      }),
     ],
   }),
   rings: () => ({
     grid: true,
     layers: [
-      createLayer({ type: 'rings', params: { count: 9, inner: 14, outer: 96, spacing: 'exponential', alternate: true } }),
-      createLayer({ type: 'shape', params: { form: 'cross', size: 220 }, opacity: 0.25 }),
+      createLayer({
+        type: 'rings',
+        params: {
+          count: 9,
+          inner: 14,
+          outer: 96,
+          spacing: 'exponential',
+          alternate: true,
+        },
+      }),
+      createLayer({
+        type: 'shape',
+        params: { form: 'cross', size: 220 },
+        opacity: 0.25,
+      }),
     ],
   }),
 }
@@ -78,7 +196,14 @@ const PAGE_COMPOSITIONS: Record<string, CompositionName> = {
   '/lab': 'rings',
 }
 
-const POST_COMPOSITIONS: CompositionName[] = ['retention', 'agents', 'signal', 'lines', 'rays', 'matrix']
+const POST_COMPOSITIONS: CompositionName[] = [
+  'retention',
+  'agents',
+  'signal',
+  'lines',
+  'rays',
+  'matrix',
+]
 
 /** FNV-1a: a stable 32-bit number for a string. */
 function hash(value: string) {

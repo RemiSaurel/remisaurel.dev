@@ -16,7 +16,9 @@ const { target, rect, dismiss } = useHighlightTarget(() => props.root, highlight
 
 // The colour used for the next highlight, shared by every post
 const storedColor = useLocalStorage('highlight-color', DEFAULT_HIGHLIGHT_COLOR, { initOnMounted: true })
-const color = computed(() => isHexColor(storedColor.value) ? storedColor.value : DEFAULT_HIGHLIGHT_COLOR)
+const color = computed(() => isHexColor(storedColor.value)
+  ? storedColor.value
+  : DEFAULT_HIGHLIGHT_COLOR)
 
 const existingColor = computed(() => {
   const id = target.value?.id

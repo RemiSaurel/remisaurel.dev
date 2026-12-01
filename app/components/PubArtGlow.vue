@@ -18,7 +18,10 @@ const GRAIN_FREQUENCY = 1.1
 
 const filterId = `pub-art-glow-${useId()}`
 
-const filter = computed(() => glowFilter({ ...defaultParams(props.layer.type), ...props.layer.params }))
+const filter = computed(() => glowFilter({
+  ...defaultParams(props.layer.type),
+  ...props.layer.params,
+}))
 
 // Grain lives in the layer's units, so it would coarsen as the layer scales up
 const grainFrequency = computed(() => Math.round(GRAIN_FREQUENCY / Math.max(0.05, props.layer.scale) * 1000) / 1000)
@@ -28,7 +31,11 @@ const grainFrequency = computed(() => Math.round(GRAIN_FREQUENCY / Math.max(0.05
  * to orange the way light does. Relative color syntax, so it follows inherited colors too.
  */
 const coreColor = computed(() => {
-  const lift = props.theme === 'light' ? '0' : props.theme === 'dark' ? '0.14' : 'calc(0.14 * var(--art-dark, 0))'
+  const lift = props.theme === 'light'
+    ? '0'
+    : props.theme === 'dark'
+      ? '0.14'
+      : 'calc(0.14 * var(--art-dark, 0))'
   return `oklch(from ${props.color} min(calc(l + ${lift}), 0.97) c calc(h + ${filter.value.coreHue}))`
 })
 </script>

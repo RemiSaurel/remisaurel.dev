@@ -26,7 +26,10 @@ const events = buildSession([
   { at: 19.5, undo: true },
   { at: 20.3, undo: true },
   { at: 22, label: 'cyto' },
-  { at: 24, rename: ['cyto', 'cytoplasm'] },
+  {
+    at: 24,
+    rename: ['cyto', 'cytoplasm'],
+  },
   { at: 26, stroke: 1 },
   { at: 28, check: true },
 ], CELL_PARTS)
@@ -73,10 +76,27 @@ const foldable = computed(() => steps.value.some(step => step.last > step.first)
 const rows = computed(() => steps.value.flatMap((step): Row[] => {
   const group = step.last > step.first
   const open = group && unfolded.has(step.first)
-  const head: Row = { key: `${step.first}:${step.last}`, step, line: lineOf(step), child: false, group, open }
+  const head: Row = {
+    key: `${step.first}:${step.last}`,
+    step,
+    line: lineOf(step),
+    child: false,
+    group,
+    open,
+  }
   if (!open)
     return [head]
-  return [head, ...within(events, step).map((act): Row => ({ key: `${step.first}.${act.first}`, step: act, line: lineOf(act), child: true, group: false, open: false }))]
+  return [
+    head,
+    ...within(events, step).map((act): Row => ({
+      key: `${step.first}.${act.first}`,
+      step: act,
+      line: lineOf(act),
+      child: true,
+      group: false,
+      open: false,
+    })),
+  ]
 }))
 
 // The acts of the line the pointer is on
@@ -86,7 +106,11 @@ const lit = ref<Range | null>(null)
 
 const same = (a: Range, b: Range | null) => a.first === b?.first && a.last === b.last
 const hover = (step: Range | null) => lit.value = step && { first: step.first, last: step.last }
-const stateOf = (step: Range) => same(step, lit.value) ? 'current' : 'past'
+function stateOf(step: Range) {
+  return same(step, lit.value)
+    ? 'current'
+    : 'past'
+}
 
 function toggle(step: Step) {
   // What was pointed at inside the line goes away with it

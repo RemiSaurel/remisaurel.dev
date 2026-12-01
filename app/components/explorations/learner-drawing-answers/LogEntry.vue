@@ -18,9 +18,21 @@ const props = withDefaults(defineProps<{
   lit?: string | null
 }>(), { state: 'past' })
 
-const delta = (n: number) => n > 0 ? `+${n}` : n < 0 ? `${n}` : '0'
+function delta(n: number) {
+  return n > 0
+    ? `+${n}`
+    : n < 0
+      ? `${n}`
+      : '0'
+}
 
-const mark = (cell: string) => props.lit ? (props.lit === cell ? 'on' : 'off') : undefined
+function mark(cell: string) {
+  return props.lit
+    ? (props.lit === cell
+        ? 'on'
+        : 'off')
+    : undefined
+}
 </script>
 
 <template>

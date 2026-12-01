@@ -35,7 +35,9 @@ const stages = computed(() => stageGroups(props.graph.nodes.map(node => node.id)
 const hot = computed<boolean[]>((previous) => {
   const flying = new Set(props.player?.packets.value.map(packet => packet.edge) ?? [])
   const next = stages.value.map(stage => props.graph.edges.some(edge => flying.has(edgeId(edge)) && stage.some(node => node.id === edge.from)))
-  return previous && previous.length === next.length && previous.every((value, i) => value === next[i]) ? previous : next
+  return previous && previous.length === next.length && previous.every((value, i) => value === next[i])
+    ? previous
+    : next
 })
 const looping = computed(() => props.player?.packets.value.some(packet => packet.edge === LOOP_EDGE) ?? false)
 
@@ -43,7 +45,9 @@ const looping = computed(() => props.player?.packets.value.some(packet => packet
 
 const loopStage = computed(() => {
   const from = props.graph.loop?.from
-  return from ? stages.value.findIndex(stage => stage.some(node => node.id === from)) : -1
+  return from
+    ? stages.value.findIndex(stage => stage.some(node => node.id === from))
+    : -1
 })
 
 const list = ref<HTMLElement>()
@@ -60,7 +64,9 @@ function bindNode(id: string, el: unknown) {
 
 // A function ref: inside the stages' v-for, a string ref would collect an array
 function bindChip(el: unknown) {
-  chip.value = el instanceof HTMLElement ? el : undefined
+  chip.value = el instanceof HTMLElement
+    ? el
+    : undefined
 }
 
 function measureLoop() {
@@ -73,7 +79,10 @@ function measureLoop() {
   const from = target.getBoundingClientRect()
   const to = chip.value.getBoundingClientRect()
   const top = from.top - origin + from.height / 2
-  loopSpan.value = { top, height: Math.max(0, to.top - origin + to.height / 2 - top) }
+  loopSpan.value = {
+    top,
+    height: Math.max(0, to.top - origin + to.height / 2 - top),
+  }
 }
 
 onMounted(() => nextTick(measureLoop))
@@ -92,8 +101,12 @@ const GAP = 44
 const LOOP_GAP = 88
 
 function toggle(id: string) {
-  play(selected.value === id ? 'close' : 'select', { emphasis: 'subtle' })
-  selected.value = selected.value === id ? null : id
+  play(selected.value === id
+    ? 'close'
+    : 'select', { emphasis: 'subtle' })
+  selected.value = selected.value === id
+    ? null
+    : id
 }
 </script>
 

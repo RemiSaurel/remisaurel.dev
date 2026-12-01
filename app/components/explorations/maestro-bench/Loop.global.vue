@@ -6,9 +6,35 @@ import type { FlowGraph } from '~/utils/flow/types'
 // synthetic. Each pass changes one element and lowers the RMSE, which the baseline sets at 1.31.
 const graph: FlowGraph = {
   nodes: [
-    { id: 'dataset', x: 0, y: 0, kicker: 'Step 1', title: 'Dataset', icon: 'lucide:table-2', detail: 'responses.csv' },
-    { id: 'experiment', x: 300, y: 0, kicker: 'Step 2', title: 'Experiment', icon: 'lucide:flask-conical', detail: 'the agent on the rows', think: true },
-    { id: 'analysis', x: 600, y: 0, kicker: 'Step 3', title: 'Analysis', icon: 'lucide:chart-no-axes-combined', detail: 'compared to a baseline', think: true },
+    {
+      id: 'dataset',
+      x: 0,
+      y: 0,
+      kicker: 'Step 1',
+      title: 'Dataset',
+      icon: 'lucide:table-2',
+      detail: 'responses.csv',
+    },
+    {
+      id: 'experiment',
+      x: 300,
+      y: 0,
+      kicker: 'Step 2',
+      title: 'Experiment',
+      icon: 'lucide:flask-conical',
+      detail: 'the agent on the rows',
+      think: true,
+    },
+    {
+      id: 'analysis',
+      x: 600,
+      y: 0,
+      kicker: 'Step 3',
+      title: 'Analysis',
+      icon: 'lucide:chart-no-axes-combined',
+      detail: 'compared to a baseline',
+      think: true,
+    },
   ],
   edges: [
     { from: 'dataset', to: 'experiment' },
@@ -29,11 +55,41 @@ interface Iteration {
 const BASELINE = 1.31
 
 const ITERATIONS: Iteration[] = [
-  { change: 'First run', rows: 100, model: 'mistral', prompt: 'v1', rmse: 1.18 },
-  { change: 'Prompt v2', rows: 100, model: 'mistral', prompt: 'v2', rmse: 1.09 },
-  { change: 'More rows', rows: 200, model: 'mistral', prompt: 'v2', rmse: 1.07 },
-  { change: 'Prompt v3', rows: 200, model: 'mistral', prompt: 'v3', rmse: 1.03 },
-  { change: 'Another model', rows: 200, model: 'claude', prompt: 'v3', rmse: 0.97 },
+  {
+    change: 'First run',
+    rows: 100,
+    model: 'mistral',
+    prompt: 'v1',
+    rmse: 1.18,
+  },
+  {
+    change: 'Prompt v2',
+    rows: 100,
+    model: 'mistral',
+    prompt: 'v2',
+    rmse: 1.09,
+  },
+  {
+    change: 'More rows',
+    rows: 200,
+    model: 'mistral',
+    prompt: 'v2',
+    rmse: 1.07,
+  },
+  {
+    change: 'Prompt v3',
+    rows: 200,
+    model: 'mistral',
+    prompt: 'v3',
+    rmse: 1.03,
+  },
+  {
+    change: 'Another model',
+    rows: 200,
+    model: 'claude',
+    prompt: 'v3',
+    rmse: 0.97,
+  },
 ]
 
 const MODEL_ICONS = { mistral: 'logos:mistral-ai-icon', claude: 'logos:claude-icon' } as const
@@ -49,7 +105,9 @@ const cycle = computed(() => completed.value % ITERATIONS.length)
 
 const seen = computed(() => ITERATIONS.slice(0, cycle.value))
 
-const best = computed(() => (seen.value.length ? Math.min(...seen.value.map(it => it.rmse)) : null))
+const best = computed(() => (seen.value.length
+  ? Math.min(...seen.value.map(it => it.rmse))
+  : null))
 
 // An iteration is as long as the bar of its RMSE, on the scale of the baseline
 const barWidth = (rmse: number) => `${Math.round((rmse / BASELINE) * 100)}%`

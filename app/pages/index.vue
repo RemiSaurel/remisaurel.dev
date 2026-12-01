@@ -26,7 +26,9 @@ const { data: posts } = await useAsyncData('home-posts', async () => {
     .filter(post => !post.disabled)
     .slice(0, POST_LIMIT)
     .map(({ path, title, description, date }) => ({ path, title, description, date }))
-}, { default: () => [] })
+}, {
+  default: () => [],
+})
 
 const { data: allExplorations } = await useExplorations()
 // Teasers (drafts) come after the explorations you can open, so they never push one out of the list.
@@ -35,7 +37,11 @@ const explorations = computed(() => [
   ...allExplorations.value.filter(exploration => exploration.status !== 'draft'),
   ...allExplorations.value
     .filter(exploration => exploration.status === 'draft')
-    .sort((a, b) => (a.date ? new Date(a.date).getTime() : Infinity) - (b.date ? new Date(b.date).getTime() : Infinity)),
+    .sort((a, b) => (a.date
+      ? new Date(a.date).getTime()
+      : Infinity) - (b.date
+      ? new Date(b.date).getTime()
+      : Infinity)),
 ].slice(0, EXPLORATION_LIMIT))
 
 const sortedPublications = [...publications]

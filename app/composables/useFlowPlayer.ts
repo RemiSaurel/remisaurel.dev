@@ -61,10 +61,14 @@ export function useFlowPlayer(options: FlowPlayerOptions = {}) {
 
   function tick(now: number) {
     raf = 0
-    const dt = last ? Math.min((now - last) / 1000, 0.1) : 0
+    const dt = last
+      ? Math.min((now - last) / 1000, 0.1)
+      : 0
     last = now
     if (running()) {
-      clock += dt * (stepTarget === null ? speed.value : stepRate)
+      clock += dt * (stepTarget === null
+        ? speed.value
+        : stepRate)
       // A step never runs past its event: it lands on it exactly, then the clock holds
       if (stepTarget !== null && clock >= stepTarget) {
         clock = stepTarget
@@ -111,7 +115,12 @@ export function useFlowPlayer(options: FlowPlayerOptions = {}) {
   function send(edge: string, seconds = 1) {
     return new Promise<void>((resolve) => {
       const packet = { id: nextPacket++, edge, t: 0 }
-      flights.push({ packet, start: clock, duration: seconds, done: resolve })
+      flights.push({
+        packet,
+        start: clock,
+        duration: seconds,
+        done: resolve,
+      })
       // Shown at once, so its edge turns hot even while the clock holds (a ball at t=0 is transparent)
       packets.value = [...packets.value, packet]
       schedule()

@@ -32,7 +32,12 @@ describe('arrowBetween', () => {
 })
 
 describe('nearestOutside', () => {
-  const box = { left: 100, right: 200, top: 50, bottom: 80 }
+  const box = {
+    left: 100,
+    right: 200,
+    top: 50,
+    bottom: 80,
+  }
 
   it('leaves the box by the side that faces the point', () => {
     expect(nearestOutside(box, { x: 20, y: 65 }, 6)).toEqual({ x: 94, y: 65 })

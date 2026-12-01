@@ -52,7 +52,9 @@ export function useFlowDemo(graph: MaybeRefOrGetter<FlowGraph>, player: FlowPlay
         }
         if (!alive())
           return
-        completed.value = continuous ? completed.value + 1 : r + 1
+        completed.value = continuous
+          ? completed.value + 1
+          : r + 1
         // The ball goes back to the start for the next row; the last one rests where it ended
         if (loop && (continuous || r < rows - 1)) {
           player.status.value = {}

@@ -6,11 +6,53 @@ import type { FlowGraph } from '~/utils/flow/types'
 // the flow once per row, and the answers, grades and scores below are synthetic.
 const graph: FlowGraph = {
   nodes: [
-    { id: 'dataset', x: 0, y: 95, kicker: 'Data', title: 'Dataset', icon: 'lucide:table-2', detail: 'responses.csv' },
-    { id: 'content', x: 270, y: 0, kicker: 'Step 1', title: 'Content agent', icon: 'lucide:book-open-check', detail: 'grades the content', think: true },
-    { id: 'language', x: 270, y: 190, kicker: 'Step 1', title: 'Language agent', icon: 'lucide:languages', detail: 'grades the language', think: true },
-    { id: 'aggregator', x: 540, y: 95, kicker: 'Step 2', title: 'Aggregator', icon: 'lucide:git-merge', detail: 'combines the two grades' },
-    { id: 'results', x: 810, y: 95, kicker: 'Output', title: 'Results', icon: 'lucide:braces', detail: 'results.json' },
+    {
+      id: 'dataset',
+      x: 0,
+      y: 95,
+      kicker: 'Data',
+      title: 'Dataset',
+      icon: 'lucide:table-2',
+      detail: 'responses.csv',
+    },
+    {
+      id: 'content',
+      x: 270,
+      y: 0,
+      kicker: 'Step 1',
+      title: 'Content agent',
+      icon: 'lucide:book-open-check',
+      detail: 'grades the content',
+      think: true,
+    },
+    {
+      id: 'language',
+      x: 270,
+      y: 190,
+      kicker: 'Step 1',
+      title: 'Language agent',
+      icon: 'lucide:languages',
+      detail: 'grades the language',
+      think: true,
+    },
+    {
+      id: 'aggregator',
+      x: 540,
+      y: 95,
+      kicker: 'Step 2',
+      title: 'Aggregator',
+      icon: 'lucide:git-merge',
+      detail: 'combines the two grades',
+    },
+    {
+      id: 'results',
+      x: 810,
+      y: 95,
+      kicker: 'Output',
+      title: 'Results',
+      icon: 'lucide:braces',
+      detail: 'results.json',
+    },
   ],
   edges: [
     { from: 'dataset', to: 'content' },
@@ -32,11 +74,36 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  { answer: 'Photosynthesis turns light into sugar, and releases oxygen.', c: 4, l: 3, ref: 4 },
-  { answer: 'its when the plant eat the sun and make air', c: 2, l: 4, ref: 2 },
-  { answer: 'Chlorophyll absorbs light; the energy builds glucose from CO2 and water.', c: 5, l: 4, ref: 5 },
-  { answer: 'Plants breathe in oxygen at night, that is photosynthesis.', c: 1, l: 3, ref: 1 },
-  { answer: 'The process happens in the chloroplasts and needs light, water and carbon dioxide.', c: 3, l: 5, ref: 3 },
+  {
+    answer: 'Photosynthesis turns light into sugar, and releases oxygen.',
+    c: 4,
+    l: 3,
+    ref: 4,
+  },
+  {
+    answer: 'its when the plant eat the sun and make air',
+    c: 2,
+    l: 4,
+    ref: 2,
+  },
+  {
+    answer: 'Chlorophyll absorbs light; the energy builds glucose from CO2 and water.',
+    c: 5,
+    l: 4,
+    ref: 5,
+  },
+  {
+    answer: 'Plants breathe in oxygen at night, that is photosynthesis.',
+    c: 1,
+    l: 3,
+    ref: 1,
+  },
+  {
+    answer: 'The process happens in the chloroplasts and needs light, water and carbon dioxide.',
+    c: 3,
+    l: 5,
+    ref: 3,
+  },
 ]
 
 interface Formula {
@@ -47,9 +114,24 @@ interface Formula {
 }
 
 const FORMULAS: Formula[] = [
-  { id: 'mean', label: 'Mean', text: 'score = mean(l, c)', run: (c, l) => (c + l) / 2 },
-  { id: 'weighted', label: 'Weighted', text: 'score = 0.7 * c + 0.3 * l', run: (c, l) => 0.7 * c + 0.3 * l },
-  { id: 'min', label: 'Minimum', text: 'score = min(l, c)', run: (c, l) => Math.min(c, l) },
+  {
+    id: 'mean',
+    label: 'Mean',
+    text: 'score = mean(l, c)',
+    run: (c, l) => (c + l) / 2,
+  },
+  {
+    id: 'weighted',
+    label: 'Weighted',
+    text: 'score = 0.7 * c + 0.3 * l',
+    run: (c, l) => 0.7 * c + 0.3 * l,
+  },
+  {
+    id: 'min',
+    label: 'Minimum',
+    text: 'score = min(l, c)',
+    run: (c, l) => Math.min(c, l),
+  },
 ]
 
 const MODEL_ICONS = { claude: 'logos:claude-icon', mistral: 'logos:mistral-ai-icon' } as const
@@ -68,8 +150,13 @@ const graded = computed(() => ROWS.slice(0, completed.value))
 
 // RMSE of the aggregated score against the reference, per formula, over the five rows
 const rmse = (f: Formula) => Math.sqrt(ROWS.reduce((sum, r) => sum + (f.run(r.c, r.l) - r.ref) ** 2, 0) / ROWS.length)
-const RMSES = Object.fromEntries(FORMULAS.map(f => [f.id, rmse(f)])) as Record<string, number>
-const bestId = FORMULAS.reduce((best, f) => (RMSES[f.id]! < RMSES[best.id]! ? f : best)).id
+const RMSES = Object.fromEntries(FORMULAS.map(f => [
+  f.id,
+  rmse(f),
+])) as Record<string, number>
+const bestId = FORMULAS.reduce((best, f) => (RMSES[f.id]! < RMSES[best.id]!
+  ? f
+  : best)).id
 const MAX_RMSE = Math.max(...Object.values(RMSES))
 </script>
 

@@ -26,5 +26,10 @@ export function regionRect(boxes: RegionBox[], padding = 20): Region | null {
   const minY = Math.max(0, Math.min(...boxes.map(b => b.y - b.hh)) - padding)
   const maxY = Math.min(CANVAS_H, Math.max(...boxes.map(b => b.y + b.hh)) + padding)
 
-  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+  return {
+    x: minX,
+    y: minY,
+    width: maxX - minX,
+    height: maxY - minY,
+  }
 }

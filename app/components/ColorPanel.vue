@@ -18,7 +18,10 @@ watch(model, (value) => {
 })
 
 function setHsv(patch: Partial<Hsv>) {
-  hsv.value = { ...hsv.value, ...patch }
+  hsv.value = {
+    ...hsv.value,
+    ...patch,
+  }
   model.value = rgbToHex(hsvToRgb(hsv.value))
 }
 
@@ -51,7 +54,12 @@ const onFieldDown = (e: PointerEvent) => startDrag(e, (x, y) => setHsv({ s: x, v
 const onHueDown = (e: PointerEvent) => startDrag(e, x => setHsv({ h: x * 360 }))
 
 function step(e: KeyboardEvent): [number, number] | null {
-  const direction = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[e.key]
+  const direction = ({
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, 1],
+    ArrowDown: [0, -1],
+  } as Record<string, [number, number]>)[e.key]
   if (!direction)
     return null
   e.preventDefault()
@@ -61,14 +69,21 @@ function step(e: KeyboardEvent): [number, number] | null {
 
 function onFieldKey(e: KeyboardEvent) {
   const delta = step(e)
-  if (delta)
-    setHsv({ s: clamp01(hsv.value.s + delta[0]), v: clamp01(hsv.value.v + delta[1]) })
+  if (delta) {
+    setHsv({
+      s: clamp01(hsv.value.s + delta[0]),
+      v: clamp01(hsv.value.v + delta[1]),
+    })
+  }
 }
 
 function onHueKey(e: KeyboardEvent) {
   const delta = step(e)
-  if (delta)
-    setHsv({ h: Math.min(360, Math.max(0, hsv.value.h + (delta[0] || delta[1]) * 360)) })
+  if (delta) {
+    setHsv({
+      h: Math.min(360, Math.max(0, hsv.value.h + (delta[0] || delta[1]) * 360)),
+    })
+  }
 }
 
 // --- Hex field: typed freely, applied on Enter or blur, put back when it is not a colour ---

@@ -25,7 +25,9 @@ const measured = useElementSize(useTemplateRef<HTMLElement>('measure'))
 
 // An even whole number of pixels: the pill is centred with translate(-50%), and an odd or
 // fractional width lands it on a half pixel, which blurs everything inside
-const pillWidth = computed(() => measured.width.value ? Math.ceil((measured.width.value + 6) / 2) * 2 : undefined)
+const pillWidth = computed(() => measured.width.value
+  ? Math.ceil((measured.width.value + 6) / 2) * 2
+  : undefined)
 
 const mode = ref<Mode>('main')
 const hue = ref(50)
@@ -57,7 +59,9 @@ const placement = computed(() => {
   const below = isTouch || props.rect.top < 64
   const center = props.rect.left + props.rect.width / 2
   const x = Math.round(Math.min(Math.max(center, 160), window.innerWidth - 160))
-  const y = Math.round(below ? props.rect.bottom + 10 : props.rect.top - 10)
+  const y = Math.round(below
+    ? props.rect.bottom + 10
+    : props.rect.top - 10)
   return {
     below,
     style: {

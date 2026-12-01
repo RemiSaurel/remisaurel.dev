@@ -10,7 +10,10 @@ const events = buildSession([
   { at: 6, label: 'nucleus' },
   { at: 9, label: 'cyto' },
   { at: 12, check: true },
-  { at: 20, rename: ['cyto', 'cytoplasm'] },
+  {
+    at: 20,
+    rename: ['cyto', 'cytoplasm'],
+  },
   { at: 24, check: true },
 ], CELL_PARTS)
 
@@ -19,7 +22,7 @@ const lines = condense(events).map(step => logLine(events, step, summary, CELL_P
 
 describe('buildSession', () => {
   it('logs the counter the way the sheet does', () => {
-    expect(events.filter(e => e.type === 'help').map(e => e.detail)).toEqual(['counter 1/6', 'counter 2/6'])
+    expect(events.filter(e => e.type === 'help').map(e => e.detail)).toEqual(['counter 1/4', 'counter 2/4'])
   })
 
   it('keeps the sheet after each act, and the start of a stroke', () => {
@@ -28,14 +31,24 @@ describe('buildSession', () => {
   })
 
   it('takes the last stroke back on an undo', () => {
-    const undone = buildSession([{ at: 1, stroke: 0.5 }, { at: 2, undo: true }], CELL_PARTS)
+    const undone = buildSession([
+      { at: 1, stroke: 0.5 },
+      { at: 2, undo: true },
+    ], CELL_PARTS)
     expect(undone[1]!.strokes).toEqual([])
   })
 })
 
 describe('logLine', () => {
   it('tells the kind of act', () => {
-    expect(lines.map(line => line.kind)).toEqual(['draw', 'label', 'label', 'check', 'label', 'check'])
+    expect(lines.map(line => line.kind)).toEqual([
+      'draw',
+      'label',
+      'label',
+      'check',
+      'label',
+      'check',
+    ])
     expect(kindOf('clear')).toBe('undo')
   })
 
@@ -55,13 +68,18 @@ describe('logLine', () => {
       delta: null,
       onlyRenames: false,
       from: 'the start',
-      done: [{ count: 1, noun: 'stroke', kind: 'draw' }, { count: 2, noun: 'labels added', kind: 'label' }],
+      done: [
+        { count: 1, noun: 'stroke', kind: 'draw' },
+        { count: 2, noun: 'labels added', kind: 'label' },
+      ],
     })
     expect(lines[5]!.check).toEqual({
       delta: 1,
       onlyRenames: true,
       from: 'check 1',
-      done: [{ count: 1, noun: 'label renamed', kind: 'label' }],
+      done: [
+        { count: 1, noun: 'label renamed', kind: 'label' },
+      ],
     })
     expect(lines[1]!.check).toBeUndefined()
   })

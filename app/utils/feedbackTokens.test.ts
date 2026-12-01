@@ -3,7 +3,9 @@ import { parseFeedback } from './feedbackTokens'
 
 describe('parseFeedback', () => {
   it('keeps a message without reference as one part', () => {
-    expect(parseFeedback('Relis bien les questions.')).toEqual([{ text: 'Relis bien les questions.' }])
+    expect(parseFeedback('Relis bien les questions.')).toEqual([
+      { text: 'Relis bien les questions.' },
+    ])
   })
 
   it('splits words and references in reading order', () => {
@@ -23,6 +25,8 @@ describe('parseFeedback', () => {
   })
 
   it('leaves an unknown kind as words', () => {
-    expect(parseFeedback('{{skill:2|Additionner}}')).toEqual([{ text: '{{skill:2|Additionner}}' }])
+    expect(parseFeedback('{{skill:2|Additionner}}')).toEqual([
+      { text: '{{skill:2|Additionner}}' },
+    ])
   })
 })

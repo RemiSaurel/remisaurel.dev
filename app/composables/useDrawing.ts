@@ -38,7 +38,20 @@ export function useDrawing() {
   function log(type: DrawingEvent['type'], detail?: string) {
     // The arrays are never changed, only replaced: keeping them in the log costs a reference each
     const { strokes, labels } = state.value
-    events.value = [...events.value, { t: origin === null ? 0 : sinceStart(), type, ...(detail ? { detail } : {}), strokes, labels }]
+    events.value = [
+      ...events.value,
+      {
+        t: origin === null
+          ? 0
+          : sinceStart(),
+        type,
+        ...(detail
+          ? { detail }
+          : {}),
+        strokes,
+        labels,
+      },
+    ]
   }
 
   function begin(x: number, y: number, pressure: number, pen: boolean) {
@@ -48,11 +61,20 @@ export function useDrawing() {
     live.value = {
       id: nextId++,
       // The colour ends up in the SVG: anything but a hex colour is left out
-      color: isHexColor(color.value) ? color.value : DEFAULT_INK,
+      color: isHexColor(color.value)
+        ? color.value
+        : DEFAULT_INK,
       size: size.value,
       pen,
       start: Math.round(now - origin),
-      points: [[round(x, 1), round(y, 1), round(pressure, 2), 0]],
+      points: [
+        [
+          round(x, 1),
+          round(y, 1),
+          round(pressure, 2),
+          0,
+        ],
+      ],
     }
   }
 
@@ -60,7 +82,12 @@ export function useDrawing() {
     const stroke = live.value
     if (!stroke)
       return
-    stroke.points.push([round(x, 1), round(y, 1), round(pressure, 2), Math.round(performance.now() - strokeOrigin)])
+    stroke.points.push([
+      round(x, 1),
+      round(y, 1),
+      round(pressure, 2),
+      Math.round(performance.now() - strokeOrigin),
+    ])
     // A new object each time, so what reads the stroke is told it changed
     live.value = { ...stroke }
   }
@@ -106,7 +133,12 @@ export function useDrawing() {
       id: nextId++,
       x: round(x, 1),
       y: round(y, 1),
-      ...(size ? { w: round(size.w, 1), h: round(size.h, 1) } : {}),
+      ...(size
+        ? {
+            w: round(size.w, 1),
+            h: round(size.h, 1),
+          }
+        : {}),
       color: color.value,
       text,
       start: sinceStart(),
@@ -120,12 +152,24 @@ export function useDrawing() {
     const before = state.value
     state.value = editLabelState(before, id, {
       ...patch,
-      ...(patch.x !== undefined ? { x: round(patch.x, 1) } : {}),
-      ...(patch.y !== undefined ? { y: round(patch.y, 1) } : {}),
+      ...(patch.x !== undefined
+        ? {
+            x: round(patch.x, 1),
+          }
+        : {}),
+      ...(patch.y !== undefined
+        ? {
+            y: round(patch.y, 1),
+          }
+        : {}),
     })
     if (state.value === before)
       return
-    log('relabel', patch.color !== undefined ? 'recolored' : patch.text !== undefined ? 'renamed' : 'moved')
+    log('relabel', patch.color !== undefined
+      ? 'recolored'
+      : patch.text !== undefined
+        ? 'renamed'
+        : 'moved')
   }
 
   function removeLabel(id: number) {
@@ -144,7 +188,28 @@ export function useDrawing() {
     nextId = 1
   }
 
-  return { strokes, labels, live, events, color, size, canUndo, canRedo, begin, extend, finish, cancel, undo, redo, clear, addLabel, editLabel, removeLabel, log, reset }
+  return {
+    strokes,
+    labels,
+    live,
+    events,
+    color,
+    size,
+    canUndo,
+    canRedo,
+    begin,
+    extend,
+    finish,
+    cancel,
+    undo,
+    redo,
+    clear,
+    addLabel,
+    editLabel,
+    removeLabel,
+    log,
+    reset,
+  }
 }
 
 export type Drawing = ReturnType<typeof useDrawing>

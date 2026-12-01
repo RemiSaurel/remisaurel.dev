@@ -41,7 +41,14 @@ export function hueToHex(hue: number) {
   const c = (1 - Math.abs(2 * l - 1)) * s
   const x = c * (1 - Math.abs((h % 2) - 1))
   const m = l - c / 2
-  const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h) % 6]!
+  const [r, g, b] = [
+    [c, x, 0],
+    [x, c, 0],
+    [0, c, x],
+    [0, x, c],
+    [x, 0, c],
+    [c, 0, x],
+  ][Math.floor(h) % 6]!
   const channel = (v: number) => Math.round((v + m) * 255).toString(16).padStart(2, '0')
   return `#${channel(r)}${channel(g)}${channel(b)}`
 }
@@ -50,7 +57,9 @@ export function trimSpan(text: string, span: TextSpan): TextSpan | null {
   let { start, end } = span
   while (start < end && /\s/.test(text[start]!)) start++
   while (end > start && /\s/.test(text[end - 1]!)) end--
-  return start < end ? { start, end } : null
+  return start < end
+    ? { start, end }
+    : null
 }
 
 export function createQuote(text: string, span: TextSpan, id: string, color: string): HighlightQuote {
@@ -97,7 +106,10 @@ export function locateQuote(text: string, quote: HighlightQuote): TextSpan | nul
 // Adds a highlight; the ones it overlaps or touches are absorbed into a single one, whatever
 // their colour. Quotes that cannot be located are kept untouched
 export function addHighlight(text: string, quotes: HighlightQuote[], span: TextSpan, id: string, color: string) {
-  const located = quotes.map(quote => ({ quote, span: locateQuote(text, quote) }))
+  const located = quotes.map(quote => ({
+    quote,
+    span: locateQuote(text, quote),
+  }))
   const kept = located.filter(item => !item.span).map(item => item.quote)
   let pending = located.filter(item => item.span)
   let merged = { ...span }
@@ -109,7 +121,10 @@ export function addHighlight(text: string, quotes: HighlightQuote[], span: TextS
     for (const item of pending) {
       const s = item.span!
       if (s.start <= merged.end && s.end >= merged.start) {
-        merged = { start: Math.min(s.start, merged.start), end: Math.max(s.end, merged.end) }
+        merged = {
+          start: Math.min(s.start, merged.start),
+          end: Math.max(s.end, merged.end),
+        }
         absorbed = true
       }
       else {
@@ -119,7 +134,11 @@ export function addHighlight(text: string, quotes: HighlightQuote[], span: TextS
     pending = rest
   }
 
-  return [...kept, ...pending.map(item => item.quote), createQuote(text, merged, id, color)]
+  return [
+    ...kept,
+    ...pending.map(item => item.quote),
+    createQuote(text, merged, id, color),
+  ]
 }
 
 export function parseQuotes(raw: string | null): HighlightQuote[] {

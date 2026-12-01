@@ -24,24 +24,48 @@ function selectedOptions(definition: FilterDefinition): FilterOption[] {
 function toggle(definition: FilterDefinition, value: FilterValue) {
   const selected = selectedFor(definition.key)
   let next: FilterValue[]
-  if (definition.multiple)
-    next = selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value]
-  else
+  if (definition.multiple) {
+    next = selected.includes(value)
+      ? selected.filter(item => item !== value)
+      : [...selected, value]
+  }
+  else {
     // Single choice: picking the selected value again clears it.
-    next = selected.includes(value) ? [] : [value]
+    next = selected.includes(value)
+      ? []
+      : [value]
+  }
   // An emptied filter disappears, so it comes back as a plain "is" next time.
-  const mode = next.length ? entryFor(definition.key).mode : 'include'
-  filters.value = { ...filters.value, [definition.key]: { mode, values: next } }
-  play('toggle', { direction: next.includes(value) ? 'forward' : 'back' })
+  const mode = next.length
+    ? entryFor(definition.key).mode
+    : 'include'
+  filters.value = {
+    ...filters.value,
+    [definition.key]: { mode, values: next },
+  }
+  play('toggle', {
+    direction: next.includes(value)
+      ? 'forward'
+      : 'back',
+  })
 }
 
 function setMode(definition: FilterDefinition, mode: FilterMode) {
-  filters.value = { ...filters.value, [definition.key]: { ...entryFor(definition.key), mode } }
+  filters.value = {
+    ...filters.value,
+    [definition.key]: {
+      ...entryFor(definition.key),
+      mode,
+    },
+  }
   play('select', { emphasis: 'subtle' })
 }
 
 function remove(definition: FilterDefinition) {
-  filters.value = { ...filters.value, [definition.key]: emptyFilterEntry() }
+  filters.value = {
+    ...filters.value,
+    [definition.key]: emptyFilterEntry(),
+  }
   play('close', { emphasis: 'subtle' })
 }
 
@@ -66,7 +90,10 @@ function modeOptions(definition: FilterDefinition): FilterOption[] {
   const count = selectedFor(definition.key).length
   return filterModes(definition)
     .filter(mode => mode !== 'all' || count > 1)
-    .map(mode => ({ value: mode, label: modeLabel(mode, count) }))
+    .map(mode => ({
+      value: mode,
+      label: modeLabel(mode, count),
+    }))
 }
 
 // Two short labels read fine side by side ("2025, 2024"); past that, a count is clearer.
@@ -89,12 +116,17 @@ const POPOVER_UI = { content: `rounded-xl overflow-hidden ring-0 ${PANEL_BOX}` }
 const POPOVER_CONTENT = { align: 'start', sideOffset: 6, collisionPadding: 16 } as const
 
 const CHIP_TRANSITION = { type: 'spring', duration: 0.3, bounce: 0 } as const
-const chipTransition = computed(() => prefersReducedMotion.value ? { duration: 0 } : CHIP_TRANSITION)
+const chipTransition = computed(() => prefersReducedMotion.value
+  ? { duration: 0 }
+  : CHIP_TRANSITION)
 const CHIP_HIDDEN = { opacity: 0, scale: 0.96, filter: 'blur(4px)' }
 const CHIP_SHOWN = { opacity: 1, scale: 1, filter: 'blur(0px)' }
 // "Clear filters" sits after the chips, so any slide or slow fade would run under a chip that is
 // entering or leaving. It snaps to its place and leaves at once instead of overlapping them.
-const CLEAR_EXIT = { opacity: 0, transition: { duration: 0 } }
+const CLEAR_EXIT = {
+  opacity: 0,
+  transition: { duration: 0 },
+}
 // "is" to "is any of" resizes the chip instantly (layout="position": animating the size would
 // scale the text), so the new operator blurs in to hide the snap.
 const OPERATOR_HIDDEN = { opacity: 0, filter: 'blur(2px)' }

@@ -8,6 +8,11 @@ export function landsAt(flight: { start: number, duration: number }): number {
  * What "one step" runs up to. `null` when nothing is waiting
  */
 export function nextEventAt(timers: { due: number }[], flights: { start: number, duration: number }[]): number | null {
-  const times = [...timers.map(timer => timer.due), ...flights.map(landsAt)]
-  return times.length ? Math.min(...times) : null
+  const times = [
+    ...timers.map(timer => timer.due),
+    ...flights.map(landsAt),
+  ]
+  return times.length
+    ? Math.min(...times)
+    : null
 }

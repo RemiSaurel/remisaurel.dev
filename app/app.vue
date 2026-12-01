@@ -3,7 +3,9 @@ import { ConfigProvider, TooltipProvider } from 'reka-ui'
 
 // Home keeps the bare site name, every other page gets "Title · Rémi Saurel"
 useHead({
-  titleTemplate: title => title ? `${title} · Rémi Saurel` : 'Rémi Saurel',
+  titleTemplate: title => title
+    ? `${title} · Rémi Saurel`
+    : 'Rémi Saurel',
 })
 
 // The game (and its engine) is only downloaded once the easter egg is found, then

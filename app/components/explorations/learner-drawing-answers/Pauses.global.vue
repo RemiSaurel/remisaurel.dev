@@ -106,7 +106,9 @@ const gaps = computed(() => pauses.map(({ from, to }, index) => {
   }
 }))
 
-const hovered = computed(() => focus.value?.kind === 'pause' ? gaps.value[focus.value.index] : undefined)
+const hovered = computed(() => focus.value?.kind === 'pause'
+  ? gaps.value[focus.value.index]
+  : undefined)
 
 const ACTS: Record<Kind, string> = {
   draw: 'a stroke',

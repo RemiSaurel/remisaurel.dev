@@ -8,7 +8,11 @@ const { data: explorations } = await useExplorations()
 const navItems = computed(() => [
   { route: '/', label: 'About' },
   { route: '/research', label: 'Research' },
-  ...(explorations.value.length ? [{ route: '/explorations', label: 'Explorations' }] : []),
+  ...(explorations.value.length
+    ? [
+        { route: '/explorations', label: 'Explorations' },
+      ]
+    : []),
   { route: '/posts', label: 'Posts' },
   { route: '/projects', label: 'Projects' },
 ])
@@ -25,7 +29,9 @@ watch(() => route.path, () => {
 
 function toggleMenu() {
   menuOpen.value = !menuOpen.value
-  play('toggle', { direction: menuOpen.value ? 'forward' : 'back' })
+  play('toggle', {
+    direction: menuOpen.value ? 'forward' : 'back',
+  })
 }
 
 function isActive(path: string) {

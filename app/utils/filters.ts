@@ -47,7 +47,10 @@ export function emptyFilterEntry(): FilterEntry {
 }
 
 export function emptyFilterState(definitions: FilterDefinition[]): FilterState {
-  return Object.fromEntries(definitions.map(definition => [definition.key, emptyFilterEntry()]))
+  return Object.fromEntries(definitions.map(definition => [
+    definition.key,
+    emptyFilterEntry(),
+  ]))
 }
 
 export function hasActiveFilters(state: FilterState) {
@@ -58,7 +61,9 @@ export function hasActiveFilters(state: FilterState) {
 export function filterModes(definition: FilterDefinition): FilterMode[] {
   if (!definition.multiple)
     return ['include']
-  return definition.multiValued ? ['include', 'all', 'exclude'] : ['include', 'exclude']
+  return definition.multiValued
+    ? ['include', 'all', 'exclude']
+    : ['include', 'exclude']
 }
 
 /**
@@ -66,7 +71,9 @@ export function filterModes(definition: FilterDefinition): FilterMode[] {
  * Callers compare against this rather than the stored mode to know what the chip says.
  */
 export function effectiveMode(entry: FilterEntry): FilterMode {
-  return entry.mode === 'all' && entry.values.length < 2 ? 'include' : entry.mode
+  return entry.mode === 'all' && entry.values.length < 2
+    ? 'include'
+    : entry.mode
 }
 
 const MODE_LABELS: Record<FilterMode, [single: string, several: string]> = {
@@ -76,14 +83,18 @@ const MODE_LABELS: Record<FilterMode, [single: string, several: string]> = {
 }
 
 export function modeLabel(mode: FilterMode, count: number) {
-  return MODE_LABELS[mode][count > 1 ? 1 : 0]
+  return MODE_LABELS[mode][count > 1
+    ? 1
+    : 0]
 }
 
 /** An empty filter lets everything through; otherwise the item's values are checked against the mode. */
 export function matchesFilter(entry: FilterEntry | undefined, values: FilterValue | FilterValue[] | undefined) {
   if (!entry?.values.length)
     return true
-  const list = Array.isArray(values) ? values : [values]
+  const list = Array.isArray(values)
+    ? values
+    : [values]
   switch (entry.mode) {
     case 'all':
       return entry.values.every(value => list.includes(value))
@@ -99,7 +110,9 @@ export function countBy<T>(items: T[], getValues: (item: T) => FilterValue | Fil
   const counts = new Map<FilterValue, number>()
   for (const item of items) {
     const values = getValues(item)
-    for (const value of Array.isArray(values) ? values : [values]) {
+    for (const value of Array.isArray(values)
+      ? values
+      : [values]) {
       if (value !== undefined)
         counts.set(value, (counts.get(value) ?? 0) + 1)
     }

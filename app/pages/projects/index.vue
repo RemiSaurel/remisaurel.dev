@@ -117,7 +117,12 @@ const PROJECTS: Project[] = [
       demo: 'https://golden-legends.github.io/golden-legends/',
     },
     date: 2024,
-    stack: ['vue', 'babylonjs', 'typescript', 'vite'],
+    stack: [
+      'vue',
+      'babylonjs',
+      'typescript',
+      'vite',
+    ],
   },
   {
     title: 'MIAGE typst template',
@@ -215,7 +220,11 @@ const resultsMessage = computed(() => {
   if (!hasFilters.value)
     return ''
   const count = filtered.value.length
-  return count ? `${count} ${count === 1 ? 'project' : 'projects'} shown` : 'No projects match these filters'
+  return count
+    ? `${count} ${count === 1
+      ? 'project'
+      : 'projects'} shown`
+    : 'No projects match these filters'
 })
 
 const { view, isRestoring } = useListView('projects')

@@ -5,5 +5,7 @@ import { computed, toValue } from 'vue'
 export function useMotionHover(hover: MaybeRefOrGetter<Record<string, number | string>>) {
   const { prefersReducedMotion } = usePrefersReducedMotion()
 
-  return computed(() => prefersReducedMotion.value ? undefined : toValue(hover))
+  return computed(() => prefersReducedMotion.value
+    ? undefined
+    : toValue(hover))
 }
