@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import { motion } from 'motion-v'
-
-const { prefersReducedMotion } = usePrefersReducedMotion()
-
 usePageSeo()
 
 const { data: explorations } = await useExplorations()
@@ -51,14 +47,13 @@ const explorationGroups = computed(() => {
     </div>
 
     <div v-if="explorations.length" class="flex flex-col gap-12 pl-4">
-      <motion.div
+      <!-- CSS stagger instead of motion-v: the groups are visible in the prerendered HTML and the
+           route doesn't wait on the motion chunk. `.enter` already honours reduced motion -->
+      <div
         v-for="(group, groupIndex) in explorationGroups"
         :key="group.heading ?? 'undated'"
-        class="relative"
-        :initial="prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }"
-        :while-in-view="prefersReducedMotion ? undefined : { opacity: 1, y: 0 }"
-        :viewport="{ once: true, margin: '-50px' }"
-        :transition="prefersReducedMotion ? { duration: 0 } : { duration: 0.5, delay: Math.min(groupIndex, 2) * 0.1, ease: EASE_OUT }"
+        class="enter [--enter-duration:0.5s] [--enter-y:20px] relative"
+        :style="{ '--enter-delay': `${Math.min(groupIndex, 2) * 0.08}s` }"
       >
         <h2
           v-if="group.heading"
@@ -78,7 +73,7 @@ const explorationGroups = computed(() => {
             />
           </li>
         </HoverList>
-      </motion.div>
+      </div>
     </div>
 
     <p v-else class="text-sm text-neutral-500 dark:text-neutral-400">

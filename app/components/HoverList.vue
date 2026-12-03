@@ -14,12 +14,17 @@ const box = reactive({
   animate: false,
 })
 
+// pointerover also fires when crossing child elements of the same row: measuring it again
+// would force a layout for nothing
+let currentRow: HTMLElement | null = null
+
 function onOver(event: PointerEvent) {
   if (event.pointerType !== 'mouse' || !root.value)
     return
   const row = (event.target as HTMLElement).closest<HTMLElement>('.group')
-  if (!row || !root.value.contains(row))
+  if (!row || !root.value.contains(row) || (row === currentRow && box.visible))
     return
+  currentRow = row
   // Layout offsets, not getBoundingClientRect: rows may still be mid-entrance (translated/scaled),
   // and the highlight must land where they will settle
   let x = 0
@@ -40,6 +45,7 @@ function onOver(event: PointerEvent) {
 }
 
 function onLeave() {
+  currentRow = null
   box.visible = false
 }
 </script>

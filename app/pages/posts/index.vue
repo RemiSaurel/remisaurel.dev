@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import { motion } from 'motion-v'
-
-const { prefersReducedMotion } = usePrefersReducedMotion()
-
 usePageSeo()
 
 // Only what the list shows: the bodies would otherwise ship in the page payload
@@ -47,14 +43,13 @@ const postGroups = computed(() => {
       </p>
     </div>
     <div class="flex flex-col gap-12 pl-4">
-      <motion.div
+      <!-- CSS stagger instead of motion-v: the groups are visible in the prerendered HTML and the
+           route doesn't wait on the motion chunk. `.enter` already honours reduced motion -->
+      <div
         v-for="(group, groupIndex) in postGroups"
         :key="group.monthYear"
-        class="relative"
-        :initial="prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }"
-        :while-in-view="prefersReducedMotion ? undefined : { opacity: 1, y: 0 }"
-        :viewport="{ once: true, margin: '-50px' }"
-        :transition="prefersReducedMotion ? { duration: 0 } : { duration: 0.5, delay: Math.min(groupIndex, 2) * 0.1, ease: EASE_OUT }"
+        class="enter [--enter-duration:0.5s] [--enter-y:20px] relative"
+        :style="{ '--enter-delay': `${Math.min(groupIndex, 2) * 0.08}s` }"
       >
         <h2
           class="absolute z-0 my-1 cursor-default text-lg text-zinc-500 tracking-tight -left-4 -top-8 dark:text-zinc-400"
@@ -72,7 +67,7 @@ const postGroups = computed(() => {
             />
           </div>
         </HoverList>
-      </motion.div>
+      </div>
     </div>
   </div>
 </template>

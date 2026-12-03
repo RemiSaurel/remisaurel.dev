@@ -80,8 +80,9 @@ export function useHighlightTarget(root: MaybeRefOrGetter<HTMLElement | null>, l
       : null)
   })
 
-  useEventListener(() => window, 'scroll', updateRect, { passive: true })
-  useEventListener(() => window, 'resize', updateRect, { passive: true })
+  // Only while there is something to follow: reading a post never pays for a scroll handler
+  useEventListener(() => target.value ? window : null, 'scroll', updateRect, { passive: true })
+  useEventListener(() => target.value ? window : null, 'resize', updateRect, { passive: true })
   useEventListener(() => document, 'keydown', (event: KeyboardEvent) => {
     if (event.key === 'Escape')
       dismiss()

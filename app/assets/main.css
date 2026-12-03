@@ -228,10 +228,21 @@ a {
   background-color: rgb(212 212 212 / 0.25); /* neutral-300 */
 }
 
-/* Page route transition */
-.page-enter-active,
-.page-leave-active {
+/* Page route transition. The mode is out-in, so the next page can't mount until the old one
+   is gone: a short leave keeps a click from feeling held back, the enter takes the full beat */
+.page-enter-active {
   transition: opacity var(--duration-short) var(--ease-out);
+}
+
+.page-leave-active {
+  transition: opacity 100ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
 }
 
 .page-enter-from,
