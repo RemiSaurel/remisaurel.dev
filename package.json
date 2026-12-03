@@ -14,25 +14,25 @@
     "@fontsource/geist-sans": "^5.3.0",
     "@nuxt/content": "^3.17.0",
     "@nuxt/icon": "^2.6.4",
-    "@nuxt/image": "2.0.0",
+    "@nuxt/image": "2.2.1",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/color-mode": "^4.1.0",
     "@vueuse/core": "^15.1.0",
     "cuelume": "^0.2.10",
-    "motion-v": "2.2.1",
+    "motion-v": "2.13.0",
     "nuxt": "^4.7.1",
     "perfect-freehand": "^1.2.3",
     "reka-ui": "2.11.0",
     "tailwindcss": "^4.3.5"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.60.4"
+    "@rollup/rollup-linux-x64-gnu": "4.69.1"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
     "@iconify-json/academicons": "^1.2.4",
     "@iconify-json/logos": "^1.2.21",
-    "@iconify-json/lucide": "^1.2.162",
+    "@iconify-json/lucide": "^1.2.163",
     "@iconify-json/simple-icons": "^1.2.105",
     "@iconify-json/uil": "^1.2.3",
     "@nuxt/fonts": "^1.2.2",
