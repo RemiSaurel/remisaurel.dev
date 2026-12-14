@@ -39,7 +39,7 @@ const isSelected = (option: FilterOption) => props.selected.includes(option.valu
       type="text"
       :placeholder="props.searchPlaceholder"
       :aria-label="props.searchPlaceholder"
-      class="h-8 w-full shrink-0 border-0 border-b border-neutral-200 bg-transparent px-2.5 text-xs text-neutral-900 focus-visible:[outline-offset:-2px] dark:border-neutral-700/80 dark:text-neutral-100 placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
+      class="h-8 w-full shrink-0 rounded-t-xl border-0 border-b border-neutral-200 bg-transparent px-2.5 text-xs text-neutral-900 focus-visible:[outline-offset:-2px] dark:border-neutral-700/80 dark:text-neutral-100 placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
     >
     <div
       :role="props.multiple ? 'group' : 'radiogroup'"

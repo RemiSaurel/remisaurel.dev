@@ -50,12 +50,6 @@ const props = withDefaults(defineProps<Props>(), {
     transform 160ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .icon-link:hover {
-    transform: translateY(-1px);
-  }
-}
-
 .icon-link:active {
   transform: scale(0.97);
 }
@@ -67,7 +61,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 @media (prefers-reduced-motion: reduce) {
   .icon-link,
-  .icon-link:hover,
   .icon-link:active {
     transform: none;
   }
