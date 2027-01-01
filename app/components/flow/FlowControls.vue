@@ -28,7 +28,9 @@ function cycleSpeed() {
 function togglePlay() {
   props.player.toggle()
   play('toggle', {
-    direction: props.player.playing.value ? 'forward' : 'back',
+    pitch: props.player.playing.value
+      ? 2
+      : -2,
     emphasis: 'subtle',
   })
 }

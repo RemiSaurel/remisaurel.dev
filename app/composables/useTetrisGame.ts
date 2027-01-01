@@ -1,4 +1,4 @@
-import type { PlayOptions, SoundName } from 'cuelume'
+import type { BuiltinCue, PlayOptions } from '@anaarsonist/ruido'
 import type { Board, PieceId, PieceState } from '~/tetris/tetris'
 import { useDocumentVisibility, useLocalStorage, useRafFn } from '@vueuse/core'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
@@ -27,7 +27,7 @@ export interface DisplayCell {
 }
 
 const CLEAR_ANIMATION_MS = 160
-/** Retro square waves are much louder than the site's sine blips; keep the game in the same ballpark. */
+/** Cues come much faster in the game than on the page, so they play quieter. */
 const GAME_VOLUME = 0.45
 
 export function useTetrisGame() {
@@ -45,7 +45,7 @@ export function useTetrisGame() {
   const canHold = ref(true)
   const bestScore = useLocalStorage('tetris-best-score', 0)
   const { play: playSound } = useSound()
-  const sfx = (name: SoundName, opts?: PlayOptions) =>
+  const sfx = (name: BuiltinCue, opts?: PlayOptions) =>
     playSound(name, { volume: GAME_VOLUME, ...opts })
 
   const level = computed(() => Math.floor(lines.value / 10) + 1)
@@ -175,7 +175,7 @@ export function useTetrisGame() {
         : 'normal',
     })
     if (level.value > previousLevel)
-      setTimeout(sfx, 260, 'ready')
+      setTimeout(sfx, 260, 'notify')
 
     clearTimer = setTimeout(() => {
       board.value = cleared
@@ -227,9 +227,9 @@ export function useTetrisGame() {
       current.value = rotated
       sfx('select', {
         emphasis: 'subtle',
-        direction: dir === 1
-          ? 'forward'
-          : 'back',
+        pitch: dir === 1
+          ? 2
+          : -2,
       })
     }
   }
@@ -282,7 +282,7 @@ export function useTetrisGame() {
     status.value = 'paused'
     pauseLoop()
     if (!quiet)
-      sfx('toggle', { direction: 'back' })
+      sfx('toggle', { pitch: -2 })
   }
 
   function resume() {
@@ -290,7 +290,7 @@ export function useTetrisGame() {
       return
     status.value = 'playing'
     resumeLoop()
-    sfx('toggle')
+    sfx('toggle', { pitch: 2 })
   }
 
   function togglePause() {

@@ -44,9 +44,9 @@ function toggle(definition: FilterDefinition, value: FilterValue) {
     [definition.key]: { mode, values: next },
   }
   play('toggle', {
-    direction: next.includes(value)
-      ? 'forward'
-      : 'back',
+    pitch: next.includes(value)
+      ? 2
+      : -2,
   })
 }
 

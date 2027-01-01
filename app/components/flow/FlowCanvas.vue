@@ -167,7 +167,7 @@ const moved = computed(() => manual.value.size > 0)
 function resetLayout() {
   manual.value = new Map()
   springAll()
-  play('toggle', { direction: 'back', emphasis: 'subtle' })
+  play('toggle', { pitch: -2, emphasis: 'subtle' })
 }
 
 // --- Edges, loop and balls ---

@@ -20,11 +20,11 @@ function cssTimeToMs(value: string): number {
 }
 
 function toggleColorMode(event: MouseEvent) {
-  // Rising two-note blip towards light, falling towards dark.
+  // A little higher towards light, a little lower towards dark.
   play('toggle', {
-    direction: colorMode.value === 'dark'
-      ? 'forward'
-      : 'back',
+    pitch: colorMode.value === 'dark'
+      ? 2
+      : -2,
   })
 
   const supportsViewTransition = typeof document.startViewTransition === 'function'

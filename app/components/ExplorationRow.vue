@@ -27,7 +27,7 @@ const { play } = useSound()
     class="flex items-center gap-4 rounded-xl px-2 py-2 -mx-2"
     :class="{ draft: isDraft, teaser: isTeaser, group: !isTeaser }"
     :aria-disabled="isTeaser || undefined"
-    @click="!isTeaser && play('navigate', { emphasis: 'subtle', volume: 0.5 })"
+    @click="!isTeaser && play('tap', { emphasis: 'subtle', volume: 0.5 })"
   >
     <!-- The tile is a small sheet: an icon when the exploration has one, a few lines of text otherwise -->
     <RowTile :dashed="isDraft" aria-hidden="true">
